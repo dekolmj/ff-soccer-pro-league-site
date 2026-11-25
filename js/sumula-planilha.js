@@ -243,7 +243,7 @@ function spAplicar(S,ab){
     a2.forEach(function(l,r){if(!l||r===0)return;var t=achaT(l[0]),n=num(l[1]),x=String(l[3]==null?'':l[3]).trim();
       if(!x)return;if(!t){av.push('Quem jogou, linha '+(r+1)+': time "'+(l[0]||'')+'" não é deste jogo.');return;}
       var m=achaA(t,n,l[2]);if(m.length!==1){av.push('Quem jogou, linha '+(r+1)+': não achei o nº '+(n==null?'?':n)+' no '+nomeT(t)+'.');return;}
-      if(susp[m[0].id])av.push(m[0].nome+' está suspenso (vermelho na rodada '+susp[m[0].id].rodada+') e foi marcado como "jogou". Confira.');
+      if(susp[m[0].id]){av.push(m[0].nome+' está suspenso (vermelho na rodada '+susp[m[0].id].rodada+') e não foi marcado como "jogou".');return;}
       esc[m[0].id]=t;marcou++;});
     if(marcou)S.esc=esc;}
   var linhaEv=function(aba,l,r){var t=achaT(l[0]),mi=num(l[1]),n=num(l[2]),nome=l[3];
@@ -304,7 +304,7 @@ function spAplicarFolha(S,F,hdr,h){
       var rot='Linha '+(r+1)+' ('+nomeT(t)+')';
       if(n==null&&!nome){av.push(rot+': tem marcação, mas falta o nº e o nome.');return;}
       var at=acha(t,n,nome,rot);if(!at)return;var a=cdAtleta(at);
-      if(h.susp[at])av.push(a.nome+' está suspenso (vermelho na rodada '+h.susp[at].rodada+') e foi marcado como "jogou". Confira.');
+      if(h.susp[at]){av.push(a.nome+' está suspenso (vermelho na rodada '+h.susp[at].rodada+') e não pode jogar: a linha dele foi ignorada.');return;}
       if(!J)av.push(a.nome+' tem '+(CA||CV?'cartão':'MVP')+' marcado e foi marcado como "jogou".');
       esc[at]=t;
       if(CA)cart.push({tipo:'cartao_amarelo',time_id:t,minuto:null,atleta_id:at});

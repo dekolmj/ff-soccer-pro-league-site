@@ -78,6 +78,15 @@ function montarComp(d,temp,pre,tm,pm,fotos){
   d.desafios_var.forEach(function(v){var g=gm[v.jogo_id];if(!g)return;var side=v.time_id===g.h?'h':'a';
     g.ev.push({m:v.minuto,t:'var',side:side,txt:v.motivo||''});if(side==='h')g.varH--;else g.varA--;});
   c.games.forEach(function(g){g.ev.sort(function(a,b){return (a.m||0)-(b.m||0);});});
+  // Expulsões e suspensões (25/11/2026, pedido do Deko): cartão vermelho (súmula fechada) suspende o atleta no jogo seguinte
+  // do time na mesma competição (mesma regra do painel, cdSuspensos). e.susp = jogo da suspensão; g.susp = suspensos do jogo.
+  c.expulsoes=[];var porTime={};
+  c.games.forEach(function(g){if(g.st==='cancelado')return;[g.h,g.a].forEach(function(t){(porTime[t]=porTime[t]||[]).push(g);});});
+  Object.keys(porTime).forEach(function(t){porTime[t].sort(function(x,y){return (x.date?x.date.getTime():9e15)-(y.date?y.date.getTime():9e15)||x.r-y.r||x.i-y.i;});});
+  c.games.forEach(function(g){if(g.st!=='encerrado')return;
+    g.ev.forEach(function(e){if(e.t!=='vermelho'||!e.p)return;var t=e.side==='h'?g.h:g.a,ls=porTime[t]||[],n=ls[ls.indexOf(g)+1]||null;
+      e.susp=n;var x={p:e.p,team:t,g:g,n:n};c.expulsoes.push(x);if(n)(n.susp=n.susp||[]).push(x);});});
+  c.expulsoes.sort(function(x,y){return (y.g.date?y.g.date.getTime():0)-(x.g.date?x.g.date.getTime():0);});
 
   // Números dos atletas: só de jogos com súmula fechada (ou ao vivo, para os gols).
   var porJogo={};d.escalacoes.forEach(function(s){(porJogo[s.jogo_id]=porJogo[s.jogo_id]||[]).push(s);});

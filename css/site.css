@@ -1266,3 +1266,14 @@ a.pitem:hover{transform:translateY(-2px)}
 .cdcod{margin-bottom:16px;border-color:var(--gold);display:grid;gap:10px}
 .cdcodnum{display:block;font:700 34px/1.1 var(--cond,"Barlow Condensed"),sans-serif;letter-spacing:.18em;color:var(--gold);margin:4px 0}
 .cdcod textarea{width:100%;box-sizing:border-box;background:var(--bg2);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font:14px/1.45 Barlow,sans-serif;resize:vertical}
+/* Expulsões e suspensões (25/11/2026) */
+.chip.red{color:#ff8a8a;border-color:rgba(230,57,70,.6);background:rgba(230,57,70,.12)}
+.rsusp,.gsusp,.jsusp{display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:13.5px;line-height:1.45;color:var(--ink);padding:8px 12px;border-radius:10px;border:1px solid rgba(230,57,70,.55);background:rgba(230,57,70,.10)}
+.rgame .rsusp{justify-self:center;max-width:420px}
+.gsusp{margin-top:10px}
+.jsusp{padding:14px 16px;font-size:15px}
+.rsusp b,.gsusp b,.jsusp b{color:#ff8a8a}
+.rsusp small,.gsusp small,.jsusp small{color:var(--mute)}
+.ev.evred small b{color:#ff8a8a}
+.it.exp .chip{margin-top:4px;white-space:normal}
+.it.exp small{display:block}

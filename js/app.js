@@ -59,12 +59,16 @@ function quando(g){return g.date?fmtD(g.date)+(g.time?' · '+g.time:''):'Data a 
 function jogou(g){return g.st==='encerrado'||g.st==='ao vivo';}
 function statusChip(g){if(g.st==='ao vivo')return '<span class="live">Ao vivo'+(g.min!=null?' · '+g.min+"'":'')+'</span>';if(g.st==='encerrado')return '<span class="lbl">Encerrado</span>';
   if(g.st==='adiado')return '<span class="lbl">Adiado</span>';if(g.st==='cancelado')return '<span class="lbl">Cancelado</span>';return '<span class="lbl">'+quando(g)+'</span>';}
+// suspensos de um jogo que ainda não aconteceu (vermelho no jogo anterior do time; 25/11/2026, pedido do Deko)
+function suspHTML(g,cl){if(!g.susp||!g.susp.length||g.st==='encerrado')return '';
+  return '<div class="'+(cl||'rsusp')+'"><span aria-hidden="true">🟥</span><span><b>Suspenso'+(g.susp.length>1?'s':'')+':</b> '+g.susp.map(function(x){return (PM[x.p]?esc(PM[x.p].n):'')+' <small>('+tn(x.team)+')</small>';}).join(', ')+'</span></div>';}
+function dm(d){return d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'):'';}
 function gameCard(g){
   var done=jogou(g),hl=done&&g.gh<g.ga,al=done&&g.ga<g.gh;
   return '<a class="game'+(g.st==='ao vivo'?' is-live':'')+'" href="#'+g.id+'"><div class="between">'+statusChip(g)+'<span class="lbl">'+esc(g.field)+'</span></div>'+
   '<div class="line'+(hl?' lose':'')+'">'+badge(g.h,'sm')+tn(g.h)+'<b>'+(done?g.gh:'–')+'</b></div>'+
   '<div class="line'+(al?' lose':'')+'">'+badge(g.a,'sm')+tn(g.a)+'<b>'+(done?g.ga:'–')+'</b></div>'+
-  '<div class="foot"><span>Rodada '+g.r+(g.grupo?' · Grupo '+esc(g.grupo):'')+'</span><span>'+(g.st==='ao vivo'?'Acompanhar ▸':g.st==='encerrado'?'Ver lances ▸':'')+'</span></div></a>';
+  suspHTML(g,'gsusp')+'<div class="foot"><span>Rodada '+g.r+(g.grupo?' · Grupo '+esc(g.grupo):'')+'</span><span>'+(g.st==='ao vivo'?'Acompanhar ▸':g.st==='encerrado'?'Ver lances ▸':'')+'</span></div></a>';
 }
 function tableHTML(rows,full){
   var h='<div class="tblw"><table class="tbl"><thead><tr><th class="l">#</th><th class="l">Time</th><th>Pts</th><th>J</th><th>V</th>'+(full?'<th>E</th><th>D</th><th>GP</th><th>GC</th>':'')+'<th>SG</th>'+(full?'<th class="l">Últimos</th>':'')+'</tr></thead><tbody>';
@@ -96,7 +100,7 @@ P.jogo=function(id){
     if(e.t==='gol')return '<div class="ev">'+m+'<div>⚽ Gol · '+lnk(e.p)+'<small>'+side+(e.as?' · assistência de '+nm(e.as):'')+'</small></div></div>';
     if(e.t==='gc')return '<div class="ev">'+m+'<div>⚽ Gol contra · '+nm(e.p)+'<small>'+side+' · conta para '+tn(e.side==='h'?g.a:g.h)+'</small></div></div>';
     if(e.t==='amarelo')return '<div class="ev">'+m+'<div>🟨 Cartão amarelo · '+nm(e.p)+'<small>'+side+'</small></div></div>';
-    if(e.t==='vermelho')return '<div class="ev">'+m+'<div>🟥 Cartão vermelho · '+nm(e.p)+'<small>'+side+'</small></div></div>';
+    if(e.t==='vermelho')return '<div class="ev evred">'+m+'<div>🟥 Cartão vermelho · '+nm(e.p)+'<small>'+side+' · <b>suspenso no próximo jogo</b>'+(e.susp?': '+tn(e.susp.h===(e.side==='h'?g.h:g.a)?e.susp.h:e.susp.a)+' x '+tn(e.susp.h===(e.side==='h'?g.h:g.a)?e.susp.a:e.susp.h)+(e.susp.date?' · '+dm(e.susp.date):''):'')+'</small></div></div>';
     if(e.t==='var')return '<div class="ev">'+m+'<div>🖥️ Desafio de VAR · '+side+'<small>'+esc(e.txt)+'</small></div></div>';
     return '<div class="ev">'+m+'<div>🔄 Substituições<small>'+esc(e.txt)+'</small></div></div>';}).join('');
   function dots(n){var h='';for(var k=g.varTot-1;k>=0;k--)h+='<i class="'+(n<=k?'u':'')+'"></i>';return '<span class="var-dots">'+h+'</span>';}
@@ -105,6 +109,7 @@ P.jogo=function(id){
   '<div class="grid2"><div style="display:grid;gap:18px;align-content:start">'+
    '<div class="card" style="padding:24px"><div class="between" style="margin-bottom:14px;flex-wrap:wrap;gap:8px">'+statusChip(g)+'<span class="lbl">Rodada '+g.r+(g.grupo?' · Grupo '+esc(g.grupo):'')+' · '+quando(g)+(g.field?' · '+esc(g.field):'')+'</span></div><div class="sb"><a class="t" href="#time-'+g.h+'">'+badge(g.h,'lg')+tn(g.h)+'</a><div class="s">'+(done?g.gh+'<i>:</i>'+g.ga:'<i>x</i>')+'</div><a class="t" href="#time-'+g.a+'">'+badge(g.a,'lg')+tn(g.a)+'</a></div></div>'+
    (g.st==='ao vivo'&&ondaDaPagina('ao-vivo')<=ONDA?'<a class="card between" href="#ao-vivo"><div><span class="live">Ao vivo</span><div class="muted" style="margin-top:6px">Acompanhe a transmissão na página Ao vivo.</div></div><span class="more">Assistir ›</span></a>':'')+
+   suspHTML(g,'card jsusp')+
    (g.mvp&&PM[g.mvp]?'<a class="card between" href="#atleta-'+g.mvp+'"><div><div class="lbl">Craque do jogo</div><b style="font-family:var(--cond);font-size:20px;text-transform:uppercase">'+nm(g.mvp)+'</b></div><span class="chip gold">⭐ MVP</span></a>':'')+
   '</div><div style="display:grid;gap:18px;align-content:start">'+
    // Libertadores: no lugar dos desafios de VAR (não há VAR na Libertadores), as informações do jogo: data, unidade, endereço completo e observação (04/11/2026, pedido do Deko)
@@ -146,8 +151,13 @@ function libGrupoHTML(G){
 function libEstatHTML(){
   // sem Assistências: a Libertadores não controla assistência (04/11/2026, pedido do Deko)
   var yc=LIB.players.filter(function(p){return p.ca>0;}).sort(function(a,b){return b.ca-a.ca;});
-  return '<div class="grid3" style="margin-bottom:40px"><div class="card"><h3>Artilharia</h3>'+scorersHTML(LIB.scorers,10)+'</div>'+
-    '<div class="card"><h3>Cartões amarelos</h3>'+scorersHTML(yc,10,'ca')+'</div><div class="card"><h3>MVPs</h3>'+scorersHTML(LIB.mvps,10,'mvp')+'</div></div>';
+  // Expulsões (25/11/2026, pedido do Deko): quem levou vermelho, em qual jogo, e se está suspenso ou já cumpriu
+  var ex=(LIB.expulsoes||[]).map(function(x){var adv=function(g){return tn(g.h===x.team?g.a:g.h);},p=PM[x.p];if(!p)return '';
+    var st=x.n?(x.n.st==='encerrado'?'<span class="chip">Cumpriu · vs '+adv(x.n)+'</span>':'<span class="chip red">Suspenso · vs '+adv(x.n)+(x.n.date?' · '+dm(x.n.date):'')+'</span>'):'<span class="chip red">Suspenso no próximo jogo</span>';
+    return '<a class="it exp" href="#atleta-'+x.p+'"><span class="p">🟥</span><span class="row" style="gap:10px">'+badge(x.team,'sm')+'<span>'+esc(p.n)+'<small>'+tn(x.team)+' · vs '+adv(x.g)+(x.g.date?' · '+dm(x.g.date):'')+'</small>'+st+'</span></span></a>';}).join('');
+  return '<div class="grid4" style="margin-bottom:40px"><div class="card"><h3>Artilharia</h3>'+scorersHTML(LIB.scorers,10)+'</div>'+
+    '<div class="card"><h3>Cartões amarelos</h3>'+scorersHTML(yc,10,'ca')+'</div><div class="card"><h3>MVPs</h3>'+scorersHTML(LIB.mvps,10,'mvp')+'</div>'+
+    '<div class="card"><h3>Expulsões</h3>'+(ex?'<div class="list">'+ex+'</div>':'<p class="muted" style="margin:10px 0 0">Nenhuma expulsão até agora.</p>')+'</div></div>';
 }
 // Linha de um jogo nos quadros de rodada (FF Pro League e Libertadores FF)
 function rgameHTML(g){var done=jogou(g),d=g.date;
@@ -156,7 +166,7 @@ function rgameHTML(g){var done=jogou(g),d=g.date;
     // com endereço cadastrado: passar o mouse mostra o endereço e clicar abre o mapa (04/11/2026, pedido do Deko)
     (g.field?(UNID_END[g.field]?'<a class="rloc temend" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(UNID_END[g.field])+'" target="_blank" rel="noopener" data-end="'+esc(UNID_END[g.field])+'" aria-label="Unidade '+esc(g.field)+': '+esc(UNID_END[g.field])+' (abre o mapa)"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Unidade '+esc(g.field)+'</a>':'<div class="rloc"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Unidade '+esc(g.field)+'</div>'):'')+
     (g.obs?'<div class="robs '+(g.obsT==='ok'?'ok':'av')+'"><span aria-hidden="true">'+(g.obsT==='ok'?'✅':'⚠️')+'</span><span>'+esc(g.obs)+'</span></div>':'')+
-    '<a class="go'+(g.st==='ao vivo'?' lv':'')+'" href="#'+g.id+'">'+(g.st==='ao vivo'?'● Ao vivo'+(g.min!=null?' · '+g.min+"'":''):g.st==='encerrado'?'Saiba como foi':g.st==='adiado'?'Adiado':g.st==='cancelado'?'Cancelado':'Detalhes do jogo')+'</a></div>';}
+    suspHTML(g)+'<a class="go'+(g.st==='ao vivo'?' lv':'')+'" href="#'+g.id+'">'+(g.st==='ao vivo'?'● Ao vivo'+(g.min!=null?' · '+g.min+"'":''):g.st==='encerrado'?'Saiba como foi':g.st==='adiado'?'Adiado':g.st==='cancelado'?'Cancelado':'Detalhes do jogo')+'</a></div>';}
 function libJogosBox(G){
   if(!G.rodadas.length)return '<p class="muted" style="margin:0">Nenhum jogo cadastrado ainda.</p>';
   var k=G.rodadas.indexOf(LR[G.g]);if(k<0){var pend=G.games.filter(function(g){return !jogou(g);}).map(function(g){return g.r;});LR[G.g]=pend.length?Math.min.apply(null,pend):G.rodadas[G.rodadas.length-1];k=G.rodadas.indexOf(LR[G.g]);}
