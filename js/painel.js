@@ -326,9 +326,10 @@ function atTela(tab,verId){setTimeout(function(){atCarregar(tab,verId);},0);
 P['minha-area']=function(){return atTela('painel');};
 P['minha-area-time']=function(){return atTela('time');};
 P['minha-area-dados']=function(){return atTela('dados');};
+P['minha-area-carreira']=function(){return atTela('carreira');};
 // Visão do atleta (08/11/2026, pedido do Deko): o administrador vê a área de um atleta como ele vê, só para consulta.
 // Endereços: #ver-atleta-<id> (Meu painel), #ver-atleta-time-<id> (Meu time) e #ver-atleta-dados-<id> (Meus dados).
-P['ver-atleta']=function(arg){var m=/^(?:(time|dados)-)?(.+)$/.exec(arg||'');return atTela(m&&m[1]||'painel',m?m[2]:'');};
+P['ver-atleta']=function(arg){var m=/^(?:(time|dados|carreira)-)?(.+)$/.exec(arg||'');return atTela(m&&m[1]||'painel',m?m[2]:'');};
 
 function atCarregar(tab,verId){
   if(!CONFIG.SUPABASE_URL){var e0=atEl();if(e0)e0.innerHTML='<p class="muted">Área indisponível.</p>';return;}
@@ -389,16 +390,18 @@ function atPosicoes(a){var ps=a.posicoes&&a.posicoes.length?a.posicoes:(a.posica
 function atDataBr(d){return d?String(d).split('-').reverse().join('/'):'';}
 function atMostra(tab){
   var el=atEl();if(!el)return;var ver=!!AT.verId&&AT.ver&&AT.ver.id===AT.verId,a=ver?AT.ver:AT.atleta;if(!a)return;
-  var ir=function(t){return ver?'ver-atleta-'+(t==='painel'?'':t+'-')+a.id:{painel:'minha-area',time:'minha-area-time',dados:'minha-area-dados'}[t];};
+  var ir=function(t){return ver?'ver-atleta-'+(t==='painel'?'':t+'-')+a.id:{painel:'minha-area',time:'minha-area-time',dados:'minha-area-dados',carreira:'minha-area-carreira'}[t];};
   var els=(a.elencos||[]).slice().sort(function(x,y){return y.temporada_id-x.temporada_id;}),e=els[0]||null;
   var pid=e?(ATL_PID[a.id]||e.time_id+'-'+e.numero):'',p=PM[pid]||null,t=e?TM[e.time_id]:null,lib=t&&t.comp==='jogo-lib-';
   var comp=t?(lib?'Libertadores FF':(PRO_NOME||'FF Pro League')):'';
   var cab='<nav class="side"><div class="me atme"><div class="avatar'+(a.foto_url?' ret':'')+'" style="width:52px;height:52px;border:2px solid #0B0B0A;'+(a.foto_url?'background:url('+esc(a.foto_url)+') center 18%/cover;':'')+'"></div>'+
       '<b title="'+esc(a.nome)+'">'+esc(a.nome)+'</b><span>'+esc(atPosicoes(a).split(' · ')[0]||'Atleta')+(t?' · '+esc(t.n)+' · Nº '+e.numero:'')+'</span></div>'+
-    [['painel','🏠 Meu painel'],['time','⚽ Meu time'],['dados','👤 Meus dados']].map(function(x){return '<a href="#'+ir(x[0])+'" class="'+(tab===x[0]?'on':'')+'">'+x[1]+'</a>';}).join('')+
+    [['painel','🏠 Meu painel'],['time','⚽ Meu time'],['carreira','📈 Minha carreira'],['dados','👤 Meus dados']].map(function(x){return '<a href="#'+ir(x[0])+'" class="'+(tab===x[0]?'on':'')+'">'+x[1]+'</a>';}).join('')+
     (ver?'<a href="#painel-usuarios">‹ Voltar ao painel</a>':'<a href="#entrar" id="atSair">↩ Sair</a>')+'</nav>';
   var corpo='';
-  if(tab==='dados'){
+  if(tab==='carreira'){  // Minha carreira (10/12/2026, pedido do Deko): todas as competições do atleta, em js/carreira.js
+    corpo='<div class="ahead"><div><div class="eyebrow">'+esc(a.nome)+'</div><h1>Minha carreira</h1></div></div>'+carreiraHTML(a.id);
+  }else if(tab==='dados'){
     var pv=Array.isArray(a.atletas_privado)?a.atletas_privado[0]:a.atletas_privado;pv=pv||{};
     var lin=function(k,v){return '<div class="between"><span class="muted">'+k+'</span><b>'+(v?esc(v):'–')+'</b></div>';};
     corpo='<div class="ahead"><div><div class="eyebrow">Meus dados</div><h1>'+esc(a.nome.split(' ')[0])+'</h1></div></div>'+

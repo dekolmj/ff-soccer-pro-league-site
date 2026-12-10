@@ -268,9 +268,8 @@ P.atleta=function(id,dentro){
   var mvpR=ALLGAMES.filter(function(g){return g.mvp===p.id;}).map(function(g){return '<span class="chip gold">⭐ MVP · rodada '+g.r+'</span>';}).join('');
   var corpo='<div class="prof" data-n="'+p.num+'"><div class="avatar'+(FOTOS[p.id]?' ret':'')+'" style="'+avBg(p.id)+'"></div><div style="display:grid;gap:8px;position:relative"><span class="k">'+(posn(p)?posn(p)+' · ':'')+esc(t.n)+' · Nº '+p.num+'</span><h1>'+esc(p.n)+'</h1>'+
     (p.unit?'<div class="row" style="flex-wrap:wrap;gap:6px"><span class="chip" style="background:rgba(0,0,0,.6);color:#FAF9F5;border-color:transparent">Unidade '+esc(p.unit)+'</span></div>':'')+'</div></div>'+
-  '<div class="lbl" style="margin:26px 0 10px">'+(lib?'Libertadores FF':esc(PRO_NOME||'FF Pro League'))+'</div><div class="stats" style="grid-template-columns:repeat(4,1fr)"><div><b>'+p.j+'</b><span>Jogos</span></div><div><b>'+p.g+'</b><span>Gols</span></div><div><b>'+p.a+'</b><span>Assist.</span></div><div><b>'+p.mvp+'</b><span>MVPs</span></div></div>'+
-  '<div class="grid2" style="margin-top:18px"><div class="card"><h3 style="margin-bottom:6px">Jogos na competição</h3>'+(rows?'<div class="tblw"><table class="tbl"><thead><tr><th class="l">Rod.</th><th class="l">Adversário</th><th>Placar</th><th>Gols</th><th>MVP</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="muted">Ainda sem jogos.</p>')+'</div>'+
-  '<div style="display:grid;gap:18px;align-content:start"><div class="card" style="display:grid;gap:10px"><h3>Conquistas</h3>'+(mvpR?'<div class="row" style="flex-wrap:wrap;gap:6px">'+mvpR+'</div>':'<p class="muted" style="margin:0">Nenhuma conquista ainda.</p>')+'</div></div></div>';
+  // Carreira (10/12/2026, pedido do Deko): todas as competições do atleta, em js/carreira.js (era só a competição atual)
+  '<h2 style="margin:30px 0 14px">Carreira</h2>'+carreiraHTML(Object.keys(ATL_PID).filter(function(k){return ATL_PID[k]===p.id;})[0]);
   // dentro = mostrado na área do atleta (Meu perfil público), sem o “‹ Atletas” do Campeonato
   if(dentro)return corpo;
   return '<div class="wrap"><div class="phead">'+(lib?'<a class="more" href="#time-'+t.id+'">‹ '+esc(t.n)+'</a>':'<a class="more" href="#atletas">‹ Atletas</a>')+'</div>'+corpo+'</div>';

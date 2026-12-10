@@ -4,7 +4,7 @@
    (páginas de time, atleta e jogo servem para as duas).
    Desde 26/10/2026 o Campeonato não usa mais os dados de exemplo: se o banco falhar, as páginas avisam e ficam vazias. */
 
-var BANCO_OK=false,BANCO_ERRO=false,UNID_END={},ATL_PID={};  // ATL_PID: id do atleta no banco → id dele no site  // UNID_END: endereço de cada unidade, pelo nome (selo da unidade nos jogos)
+var BANCO_OK=false,BANCO_ERRO=false,BANCO_RAW=null,UNID_END={},ATL_PID={};  // ATL_PID: id do atleta no banco → id dele no site  // UNID_END: endereço de cada unidade, pelo nome (selo da unidade nos jogos)
 var LIB={teams:[],players:[],games:[],grupos:[],scorers:[],mvps:[],nome:''},ALLGAMES=[],RLIST=[],PRO_NOME='';
 
 function sbGet(tabela,query){
@@ -26,6 +26,7 @@ function dataBrasilia(iso){
 
 // Campeonato vazio (banco ainda sem cadastros, ou fora do ar).
 function campVazio(){
+  BANCO_RAW=null;
   TEAMS=[];TM={};PLAYERS=[];PM={};GAMES=[];FOTOS={};LIVE=null;ROUNDS=0;RLIST=[];CUR=0;ST=[];SCORERS=[];MVPS=[];
   LIB={teams:[],players:[],games:[],grupos:[],scorers:[],mvps:[],nome:''};ALLGAMES=[];
 }
@@ -101,6 +102,7 @@ function montarComp(d,temp,pre,tm,pm,fotos){
 }
 
 function montarDados(d){
+  BANCO_RAW=d;  // todas as temporadas, para a carreira do atleta (js/carreira.js)
   ATL_PID={};
   UNID_END={};d.unidades.forEach(function(u){if(u.endereco)UNID_END[u.nome]=u.endereco;});
   var ultima=function(comp){return d.temporadas.filter(function(t){return (t.competicao||'pro_league')===comp;}).sort(function(a,b){return b.id-a.id;})[0];};
@@ -143,7 +145,7 @@ function carregarBanco(pronto){
     sbGet('temporadas','select=id,nome,desafios_var_por_jogo,competicao&order=id.desc'),
     sbGet('unidades','select=id,nome,endereco'),
     sbGet('times','select=id,nome,cor,escudo_url,unidade_id,ordem,temporada_id,grupo&order=ordem,nome'),
-    sbGet('atletas','select=id,nome,posicao,unidade_id,foto_url,ativo&order=id'),
+    sbGet('atletas','select=id,nome,posicao,posicoes,unidade_id,foto_url,ativo&order=id'),
     sbGet('elencos','select=time_id,atleta_id,numero,temporada_id&order=id'),
     sbGet('jogos','select=id,temporada_id,rodada,ordem,grupo,data_hora,local,time_casa,time_fora,status,gols_casa,gols_fora,minuto_atual,mvp_atleta_id,sumula_fechada,observacao,observacao_tipo&order=rodada,ordem'),
     sbGet('escalacoes','select=jogo_id,atleta_id&order=jogo_id,atleta_id'),
