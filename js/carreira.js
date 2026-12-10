@@ -152,7 +152,6 @@ function carreiraHTML(aid){
       '<span>'+c.n.j+'</span><span>'+c.n.g+'</span>'+(t.pro?'<span>'+(c.lib?'–':c.n.a)+'</span>':'')+'<span>'+c.n.mvp+'</span></div>';}).join('')+'</div></div>';
   var esq='<div class="crcol">'+
     '<div class="card"><h3 class="crh">Na FF Soccer</h3>'+crNums(t,t.pro,false)+'</div>'+
-    '<div class="card"><h3 class="crh">Gols por mês</h3>'+crMeses(todos)+'</div>'+
     '<div class="card"><h3 class="crh">Posição</h3><div class="crposw">'+crCampo(C.posicoes)+'<div class="crposl">'+(C.posicoes.length?C.posicoes.map(function(p,i){return '<div><span class="lbl">'+(i===0?'Principal':i+1+'ª opção')+'</span><b>'+esc(POSN[p]||p)+'</b></div>';}).join(''):'<p class="muted" style="margin:0">Posição ainda não informada.</p>')+'</div></div></div></div>';
   var dir='<div class="card crmain"><nav class="crabas" role="tablist">'+[['partidas','Partidas'],['temporada','Temporada'],['carreira','Carreira']].map(function(x,i){
       return '<button type="button" role="tab" data-ab="'+x[0]+'" aria-selected="'+(i===0)+'"'+(i===0?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</nav>'+
