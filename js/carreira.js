@@ -75,7 +75,7 @@ function crNomeTime(tid,tim){return TM[tid]?esc(TM[tid].n):esc((tim[tid]||{}).no
 function crData(d){return d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getFullYear()).slice(2):'';}
 
 // Posição em campo (campinho visto de cima, atacando para cima): 1ª posição em destaque, as outras marcadas.
-var CR_POS={GOL:[[50,89]],ZAG:[[38,73],[62,73]],LAT:[[14,64],[86,64]],VOL:[[50,57]],MEI:[[50,40]],ATA:[[50,17]]};
+var CR_POS={GOL:[[50,89]],ZAG:[[50,76]],LAT:[[14,64]],VOL:[[50,57]],MEI:[[50,40]],ATA:[[50,17]]};
 function crCampo(ps){
   return '<div class="crcampo" role="img" aria-label="Posições: '+esc(ps.map(function(p){return POSN[p]||p;}).join(', ')||'não informadas')+'">'+
     '<i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>'+
