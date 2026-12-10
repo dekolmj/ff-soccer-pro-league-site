@@ -1277,3 +1277,5 @@ a.pitem:hover{transform:translateY(-2px)}
 .ev.evred small b{color:#ff8a8a}
 .it.exp .chip{margin-top:4px;white-space:normal}
 .it.exp small{display:block}
+/* FF Pro League: coluna "Quando são os jogos" + "Calendário" acompanha a altura da coluna ao lado (10/12/2026) */
+@media (min-width:901px){.agcol{grid-template-rows:auto 1fr auto 1fr}.agcol .agenda{display:flex;flex-direction:column;justify-content:space-evenly}}
