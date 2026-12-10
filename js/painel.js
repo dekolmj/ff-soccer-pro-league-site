@@ -400,7 +400,7 @@ function atMostra(tab){
     (ver?'<a href="#painel-usuarios">‹ Voltar ao painel</a>':'<a href="#entrar" id="atSair">↩ Sair</a>')+'</nav>';
   var corpo='';
   if(tab==='carreira'){  // Minha carreira (10/12/2026, pedido do Deko): todas as competições do atleta, em js/carreira.js
-    corpo='<div class="ahead"><div><div class="eyebrow">'+esc(a.nome)+'</div><h1>Minha carreira</h1></div></div>'+carreiraHTML(a.id);
+    corpo='<div class="ahead"><div><div class="eyebrow">'+esc(a.nome)+'</div><h1>Minha carreira</h1></div></div>'+carreiraHTML(a.id,{area:1});
   }else if(tab==='dados'){
     var pv=Array.isArray(a.atletas_privado)?a.atletas_privado[0]:a.atletas_privado;pv=pv||{};
     var lin=function(k,v){return '<div class="between"><span class="muted">'+k+'</span><b>'+(v?esc(v):'–')+'</b></div>';};

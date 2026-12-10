@@ -1397,3 +1397,24 @@ a.crlin:hover{background:var(--card2)}
 .crnums.c5{grid-template-columns:repeat(6,1fr)}.crnums.c5>div{grid-column:span 2}.crnums.c5>div:nth-child(n+4){grid-column:span 3}
 .crnums:not(.c5){grid-template-columns:repeat(3,1fr)}
 @media (max-width:560px){.crlin{grid-template-columns:38px minmax(0,1fr) 18px 22px 24px repeat(var(--crn,3),20px)}.crlin>.crcomp,.crhd>span:first-child{display:none}}
+/* Linha do tempo da carreira (10/12/2026) */
+.crtl{padding:20px 22px}
+.crtl-l{list-style:none;margin:0;padding:0;display:flex;gap:0;overflow-x:auto;position:relative}
+.crtl-i{position:relative;flex:1 0 220px;max-width:300px;display:grid;justify-items:center;text-align:center;gap:8px;padding:0 10px}
+.crtl-i::before{content:"";position:absolute;top:44px;left:0;right:0;height:3px;background:var(--gold2)}
+.crtl-i:first-child::before{left:50%}.crtl-i:last-child::before{right:50%}
+.crtl-i.prox::before{background:repeating-linear-gradient(90deg,var(--line2) 0 8px,transparent 8px 14px)}
+.crtl-q{font-family:var(--cond);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);min-height:18px}
+.crtl-p{position:relative;z-index:1;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:3px solid var(--gold2)}
+.crtl-p .badge{width:38px;height:38px}.crtl-p .badge.esc img{width:100%;height:100%;object-fit:contain}
+.crtl-i.atual .crtl-p{border-color:var(--gold);box-shadow:0 0 0 5px rgba(242,193,77,.18)}
+.crtl-i.prox .crtl-p{border-style:dashed;border-color:var(--line2)}.crtl-i.prox .crtl-p .badge{background:none;color:var(--dim);font-size:22px}
+.crtl-t{display:grid;gap:3px}.crtl-t b{font-family:var(--cond);font-size:17px;text-transform:uppercase;letter-spacing:.03em}
+.crtl-t span{font-size:14px;color:var(--mute)}.crtl-t .crtl-c{color:var(--gold);font-weight:600}.crtl-t .crtl-a{color:var(--ok);font-size:13px}
+.crtl-t small{font-size:12.5px;color:var(--dim)}
+.crtl-i.prox .crtl-t b{color:var(--dim)}
+@media (max-width:560px){.crtl-l{flex-direction:column;overflow:visible}
+  .crtl-i{flex:none;max-width:none;grid-template-columns:56px 1fr;grid-template-areas:"p q" "p t";justify-items:start;text-align:left;column-gap:14px;row-gap:2px;padding:0 0 18px}
+  .crtl-q{grid-area:q}.crtl-p{grid-area:p;align-self:start}.crtl-t{grid-area:t}
+  .crtl-i::before{top:0;bottom:0;left:26px;right:auto;width:3px;height:auto}.crtl-i:first-child::before{left:26px;top:28px}.crtl-i:last-child::before{right:auto;bottom:auto;height:28px}
+  .crtl-i.prox::before{background:repeating-linear-gradient(180deg,var(--line2) 0 8px,transparent 8px 14px)}}

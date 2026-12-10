@@ -119,7 +119,7 @@ function crMeses(js){
 }
 
 // Página da carreira. aid = id do atleta no banco.
-function carreiraHTML(aid){
+function carreiraHTML(aid,op){  // op.area: dentro da área do atleta (a foto e o nome já estão no cartão do lado): no lugar do cabeçalho vem só a linha do tempo
   var C=carreiraDe(aid);
   if(!C)return '<div class="card"><p class="muted" style="margin:0">'+(BANCO_ERRO?'Não foi possível carregar a carreira agora.':'Carregando a carreira…')+'</p></div>';
   var tim=C.tim,t=C.tot,at=C.atleta||{},atual=C.comps[0]||null;
@@ -134,7 +134,8 @@ function carreiraHTML(aid){
         '<span class="crtms">'+[ult.casa?ult.eu:ult.op,ult.casa?ult.op:ult.eu].map(function(x){return '<span class="crtm'+(x===ult.eu?' eu':'')+'">'+crBadge(x,tim,'sm')+'<span>'+crNomeTime(x,tim)+'</span></span>';}).join('')+'</span>'+
         '<span class="crpl"><b>'+(ult.casa?ult.mg:ult.og)+'</b><b>'+(ult.casa?ult.og:ult.mg)+'</b></span>'+crRes(ult.res)+'</div>':'<p class="muted" style="margin:6px 0 0">Ainda não jogou.</p>')+'</div>'+
     '<div class="crinfo">'+info+'</div></div>';
-  if(!C.comps.length)return '<div class="crwrap">'+cab+'<div class="card"><p class="muted" style="margin:0">Ainda sem competições. Assim que entrar num time e jogar, a carreira aparece aqui.</p></div></div>';
+  var tl=crLinhaTempo(C);if(op&&op.area)cab='';
+  if(!C.comps.length)return '<div class="crwrap">'+cab+tl+'<div class="card"><p class="muted" style="margin:0">Ainda sem competições. Assim que entrar num time e jogar, a carreira aparece aqui.</p></div></div>';
   // escolha da competição (como o "Todas as competições" do Sofascore)
   var ops=[['t','Todas as competições',null]].concat(C.comps.map(function(c,i){return ['c'+i,c.nome,c];}));
   var painel=function(k,c){
@@ -157,7 +158,7 @@ function carreiraHTML(aid){
       return '<button type="button" role="tab" data-ab="'+x[0]+'" aria-selected="'+(i===0)+'"'+(i===0?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</nav>'+
     '<div class="crfil"><select class="crselc" aria-label="Competição">'+ops.map(function(o){return '<option value="'+o[0]+'">'+esc(o[1])+'</option>';}).join('')+'</select></div>'+
     ops.map(function(o){return painel(o[0],o[2]);}).join('')+carreira+'</div>';
-  return '<div class="crwrap">'+cab+'<div class="crgrid2">'+esq+dir+'</div></div>';
+  return '<div class="crwrap">'+cab+tl+'<div class="crgrid2">'+esq+dir+'</div></div>';
 }
 // Abas (Partidas · Temporada · Carreira) e escolha da competição
 function crAtualiza(w){var ab=(w.querySelector('.crabas button.on')||{}).getAttribute?w.querySelector('.crabas button.on').getAttribute('data-ab'):'partidas',k=w.querySelector('.crselc').value;
@@ -167,3 +168,19 @@ function crAtualiza(w){var ab=(w.querySelector('.crabas button.on')||{}).getAttr
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('.crabas button');if(!b)return;var w=b.closest('.crwrap');if(!w)return;
   w.querySelectorAll('.crabas button').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);});crAtualiza(w);});
 document.addEventListener('change',function(ev){if(!ev.target.classList||!ev.target.classList.contains('crselc'))return;var w=ev.target.closest('.crwrap');if(w)crAtualiza(w);});
+
+// Linha do tempo (10/12/2026, pedido do Deko): cada competição em ordem, da primeira à mais recente, e um marcador da próxima
+function crPeriodo(c){var ds=c.jogos.map(function(g){return g.date;}).filter(Boolean);if(!ds.length)return c.andamento?'Em andamento':'';
+  var a=ds[0],b=ds[ds.length-1],m=function(d){return CR_MES[d.getMonth()];};
+  return a.getFullYear()===b.getFullYear()?(a.getMonth()===b.getMonth()?m(a):m(a)+' a '+m(b))+' '+a.getFullYear():m(a)+' '+a.getFullYear()+' a '+m(b)+' '+b.getFullYear();}
+function crLinhaTempo(C){
+  var tim=C.tim,cs=C.comps.slice().reverse();
+  var it=cs.map(function(c,i){var ult=i===cs.length-1;
+    return '<li class="crtl-i'+(ult?' atual':'')+'"><span class="crtl-q">'+esc(crPeriodo(c))+'</span>'+
+      '<span class="crtl-p">'+(c.time?crBadge(c.time,tim,''):'<span class="badge">?</span>')+'</span>'+
+      '<div class="crtl-t"><b>'+esc(c.nome)+'</b><span>'+(c.time?crNomeTime(c.time,tim)+(c.num!=null?' · Nº '+c.num:''):'Sem time')+'</span>'+
+      (c.campanha?'<span class="crtl-c">'+esc(c.campanha)+'</span>':'')+(c.andamento?'<span class="crtl-a">● em andamento</span>':'')+
+      '<small>'+c.n.j+(c.n.j===1?' jogo':' jogos')+' · '+c.n.g+(c.n.g===1?' gol':' gols')+' · '+c.n.mvp+(c.n.mvp===1?' MVP':' MVPs')+'</small></div></li>';}).join('');
+  return '<div class="card crtl"><h3 class="crh" style="text-align:left">Linha do tempo</h3><ol class="crtl-l">'+it+
+    '<li class="crtl-i prox"><span class="crtl-q">Em breve</span><span class="crtl-p"><span class="badge">+</span></span><div class="crtl-t"><b>Próxima competição</b><span>A história continua</span></div></li></ol></div>';
+}
