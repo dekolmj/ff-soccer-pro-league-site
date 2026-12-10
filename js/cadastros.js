@@ -17,7 +17,7 @@ function cdCarregar(cb){
   Promise.all([
     SB.from('temporadas').select('id,nome,competicao,desafios_var_por_jogo').order('id'),
     SB.from('times').select('id,nome,cor,escudo_url,unidade_id,ordem,exemplo,temporada_id,grupo').order('ordem').order('nome'),
-    SB.from('atletas').select('id,nome,apelido,posicao,posicoes,unidade_id,foto_url,ativo,exemplo,user_id,atletas_privado(email,celular,nascimento),elencos(time_id,numero,nome_camisa,kit,temporada_id)').order('nome'),
+    SB.from('atletas').select('id,nome,apelido,posicao,posicoes,unidade_id,foto_url,confirmado_proximo,ativo,exemplo,user_id,atletas_privado(email,celular,nascimento),elencos(time_id,numero,nome_camisa,kit,temporada_id)').order('nome'),
     SB.from('unidades').select('id,nome').eq('ativa',true).order('nome'),
     !preOn()?Promise.resolve({data:[]}):SB.from('pre_inscricoes').select('id,protocolo,nome,email,celular,nascimento,unidade,posicao,posicoes,kit,numero,numeros,nome_camisa').eq('status','aprovada').order('nome'),
     SB.rpc('listar_acessos'),
@@ -251,7 +251,7 @@ function cdLinhas(){
   var at=CD.atletas.map(function(a){var ac=CD.acesso[a.id]||{};
     var tms=Object.keys(a.els).map(function(k){var e=a.els[k],tt=cdTime(e.time_id);return tt?(cdCompDe(+k)==='libertadores'?'Lib: ':'')+tt.nome+' · nº '+e.numero:'';}).filter(Boolean);
     return {tipo:'atleta',id:a.id,nome:a.nome,foto:a.foto_url,email:a.pv.email||'',tel:a.pv.celular||'',
-      funcao:cdPosicoes(a),detalhe:tms.length?tms.join(' | '):'Sem time',times:Object.keys(a.els).map(function(k){return a.els[k].time_id;}),
+      funcao:cdPosicoes(a),detalhe:(tms.length?tms.join(' | '):'Sem time')+(a.confirmado_proximo&&CONFIG.PROXIMO_EVENTO?' · ✅ Confirmado no próximo evento':''),times:Object.keys(a.els).map(function(k){return a.els[k].time_id;}),
       situacao:a.user_id?'ativa':'sem_acesso',ultimo:ac.ultimo_acesso,exemplo:a.exemplo,inativo:!a.ativo,a:a};});
   var fu=CD.equipe.map(function(x){
     return {tipo:'func',id:x.email,nome:x.nome,email:x.email,tel:x.telefone||'',funcao:x.cargo||'Funcionário',
@@ -314,7 +314,7 @@ function cdUsuariosLista(){
   box.querySelectorAll('[data-ed]').forEach(function(b){b.addEventListener('click',function(){
     var p=b.dataset.ed.split('|'),tipo=p[0],id=p.slice(1).join('|');
     if(tipo==='atleta'){var a=CD.atletas.filter(function(x){return x.id===id;})[0];
-      CD.form={tipo:'atleta',id:a.id,nome:a.nome,apelido:a.apelido,posicao:a.posicao,posicoes:a.posicoes,unidade_id:a.unidade_id,foto_url:a.foto_url,
+      CD.form={tipo:'atleta',id:a.id,nome:a.nome,apelido:a.apelido,posicao:a.posicao,posicoes:a.posicoes,unidade_id:a.unidade_id,foto_url:a.foto_url,confirmado:!!a.confirmado_proximo,
         email:a.pv.email,celular:a.pv.celular,nascimento:a.pv.nascimento,els:a.els,conta:!!a.user_id};}
     else{var x=CD.equipe.filter(function(e){return e.email===id;})[0];
       CD.form={tipo:'func',email:x.email,nome:x.nome,telefone:x.telefone,cargo:x.cargo,papel:x.papel,eu:x.eu};}
@@ -399,6 +399,8 @@ function cdAtletaForm(f){var e=f.el||{};
       cdCampo('Número (1 a 99)','<input id="aNum_'+c+'" type="number" min="1" max="99" value="'+esc(e.numero||'')+'">')+
       cdCampo('Nome na camisa','<input id="aCam_'+c+'" maxlength="15" style="text-transform:uppercase" value="'+esc(e.nome_camisa||'')+'">')+
       '</div>';}).join('')+
+    // próximo evento (10/12/2026, pedido do Deko): confirmado aparece na linha do tempo da carreira do atleta
+    (CONFIG.PROXIMO_EVENTO?'<div class="lbl cdsec">Próximo evento</div><label class="cdconf"><input type="checkbox" id="aConf"'+(f.confirmado?' checked':'')+'> Confirmado na <b>'+esc(CONFIG.PROXIMO_EVENTO.nome)+'</b></label>':'')+
     '</div><div class="err" id="cdErr" role="alert"></div><div class="cdbts">'+
     '<button class="btn primary" type="submit">Salvar</button><button class="btn" type="button" id="cdCancela">Cancelar</button>'+
     (!f.novo&&cdAdmin()?'<button class="btn cdapaga" type="button" id="cdApaga">Apagar atleta</button>':'')+'</div></form>';
@@ -417,6 +419,7 @@ function cdAtletaLigar(f){
     var pos=[v('aPos1'),v('aPos2'),v('aPos3')].filter(Boolean);
     var d={id:f.id||null,nome:v('aNome'),apelido:f.apelido||'',posicao:pos[0]||'',posicoes:pos,unidade_id:v('aUni'),foto_url:f.foto_url||'',
       email:v('aEmail').toLowerCase(),celular:v('aCel'),nascimento:v('aNasc'),elencos:[]};
+    var cf=document.getElementById('aConf');if(cf)d.confirmado_proximo=cf.checked;
     if(v('aPos1')===''&&pos.length){er.textContent='Escolha a 1ª opção de posição.';return;}
     if(pos.length!==pos.filter(function(p,i){return pos.indexOf(p)===i;}).length){er.textContent='Escolha posições diferentes.';return;}
     var falta=!d.nome?'o nome':!/^\S+@\S+\.\S+$/.test(d.email)?'um e-mail válido':!d.celular?'o celular':!d.nascimento?'a data de nascimento':'';

@@ -145,7 +145,7 @@ function carregarBanco(pronto){
     sbGet('temporadas','select=id,nome,desafios_var_por_jogo,competicao&order=id.desc'),
     sbGet('unidades','select=id,nome,endereco'),
     sbGet('times','select=id,nome,cor,escudo_url,unidade_id,ordem,temporada_id,grupo&order=ordem,nome'),
-    sbGet('atletas','select=id,nome,posicao,posicoes,unidade_id,foto_url,ativo&order=id'),
+    sbGet('atletas','select=id,nome,posicao,posicoes,confirmado_proximo,unidade_id,foto_url,ativo&order=id'),
     sbGet('elencos','select=time_id,atleta_id,numero,temporada_id&order=id'),
     sbGet('jogos','select=id,temporada_id,rodada,ordem,grupo,data_hora,local,time_casa,time_fora,status,gols_casa,gols_fora,minuto_atual,mvp_atleta_id,sumula_fechada,observacao,observacao_tipo&order=rodada,ordem'),
     sbGet('escalacoes','select=jogo_id,atleta_id&order=jogo_id,atleta_id'),

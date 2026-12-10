@@ -182,5 +182,7 @@ function crLinhaTempo(C){
       (c.campanha?'<span class="crtl-c">'+esc(c.campanha)+'</span>':'')+(c.andamento?'<span class="crtl-a">● em andamento</span>':'')+
       '<small>'+c.n.j+(c.n.j===1?' jogo':' jogos')+' · '+c.n.g+(c.n.g===1?' gol':' gols')+' · '+c.n.mvp+(c.n.mvp===1?' MVP':' MVPs')+'</small></div></li>';}).join('');
   return '<div class="card crtl"><h3 class="crh" style="text-align:left">Linha do tempo</h3><ol class="crtl-l">'+it+
-    '<li class="crtl-i prox"><span class="crtl-q">Em breve</span><span class="crtl-p"><span class="badge">+</span></span><div class="crtl-t"><b>Próxima competição</b><span>A história continua</span></div></li></ol></div>';
+    // confirmado no próximo evento (cadastro do atleta no painel): o evento aparece com o selo de confirmado
+    (C.atleta&&C.atleta.confirmado_proximo&&CONFIG.PROXIMO_EVENTO?'<li class="crtl-i prox conf"><span class="crtl-q">'+esc(CONFIG.PROXIMO_EVENTO.quando||'Em breve')+'</span><span class="crtl-p"><span class="badge">✓</span></span><div class="crtl-t"><b>'+esc(CONFIG.PROXIMO_EVENTO.nome)+'</b><span class="crtl-c">✅ Confirmado</span><span>Próximo evento</span></div></li>':
+    '<li class="crtl-i prox"><span class="crtl-q">Em breve</span><span class="crtl-p"><span class="badge">+</span></span><div class="crtl-t"><b>Próxima competição</b><span>A história continua</span></div></li>')+'</ol></div>';
 }

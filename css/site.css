@@ -1418,3 +1418,7 @@ a.crlin:hover{background:var(--card2)}
   .crtl-q{grid-area:q}.crtl-p{grid-area:p;align-self:start}.crtl-t{grid-area:t}
   .crtl-i::before{top:0;bottom:0;left:26px;right:auto;width:3px;height:auto}.crtl-i:first-child::before{left:26px;top:28px}.crtl-i:last-child::before{right:auto;bottom:auto;height:28px}
   .crtl-i.prox::before{background:repeating-linear-gradient(180deg,var(--line2) 0 8px,transparent 8px 14px)}}
+.crtl-i.prox.conf::before{background:repeating-linear-gradient(90deg,var(--gold2) 0 8px,transparent 8px 14px)}
+.crtl-i.prox.conf .crtl-p{border-color:var(--gold);border-style:dashed}.crtl-i.prox.conf .crtl-p .badge{color:var(--gold);font-size:22px}.crtl-i.prox.conf .crtl-t b{color:var(--ink)}
+@media (max-width:560px){.crtl-i.prox.conf::before{background:repeating-linear-gradient(180deg,var(--gold2) 0 8px,transparent 8px 14px)}}
+.cdconf{display:flex;gap:10px;align-items:center;font-size:15px;padding:4px 0 8px;cursor:pointer}.cdconf input{width:20px;height:20px;accent-color:var(--gold)}

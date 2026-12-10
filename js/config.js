@@ -16,5 +16,8 @@ var CONFIG={VERSAO_TERMOS:'2026-09',
   /* true = FF Pro League do zero: nenhum jogo disputado, tabela, estatísticas e números dos atletas zerados
      (o 1º jogo fica ao vivo, 0x0). false volta a mostrar os jogos de exemplo com placares. */
   TEMPORADA_ZERADA:true,
+  /* Próximo evento (10/12/2026, pedido do Deko): o atleta marcado como "confirmado" no cadastro (painel → Usuários)
+     vê este evento na linha do tempo da carreira. Para trocar de evento, mude o nome e o mês aqui. */
+  PROXIMO_EVENTO:{nome:'FF Pro League · 1ª Temporada 2027',quando:'jan 2027'},
   /* Unidades que aparecem no campo "Unidade FF" da pré-inscrição, em ordem alfabética. */
   UNIDADES:['Barra Funda','Campo Belo','Guarulhos','Mooca','Morumbi','Tucuruvi','Vila Mariana','Villa Lobos']};
