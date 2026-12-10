@@ -160,11 +160,11 @@ function libEstatHTML(){
     '<div class="card"><h3>Expulsões</h3>'+(ex?'<div class="list">'+ex+'</div>':'<p class="muted" style="margin:10px 0 0">Nenhuma expulsão até agora.</p>')+'</div></div>';
 }
 // Linha de um jogo nos quadros de rodada (FF Pro League e Libertadores FF)
-function rgameHTML(g){var done=jogou(g),d=g.date;
+function rgameHTML(g,op){var done=jogou(g),d=g.date;  // op.end: mostra o endereço da unidade escrito abaixo do selo (semifinais)
   return '<div class="rgame"><div class="meta"><b>'+(d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' · '+['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][d.getDay()]+(g.time?' · '+g.time:''):'Data a definir')+'</b></div>'+
     '<div class="ln'+(done?'':' nosc')+'"><span class="h"><span class="nm">'+tn(g.h)+'</span>'+badge(g.h,'sm')+'</span><span class="sc">'+(done?g.gh:'')+'</span><span class="x">×</span><span class="sc">'+(done?g.ga:'')+'</span><span class="a">'+badge(g.a,'sm')+'<span class="nm">'+tn(g.a)+'</span></span></div>'+
     // com endereço cadastrado: passar o mouse mostra o endereço e clicar abre o mapa (04/11/2026, pedido do Deko)
-    (g.field?(UNID_END[g.field]?'<a class="rloc temend" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(UNID_END[g.field])+'" target="_blank" rel="noopener" data-end="'+esc(UNID_END[g.field])+'" aria-label="Unidade '+esc(g.field)+': '+esc(UNID_END[g.field])+' (abre o mapa)"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Unidade '+esc(g.field)+'</a>':'<div class="rloc"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Unidade '+esc(g.field)+'</div>'):'')+
+    (g.field?(UNID_END[g.field]?'<a class="rloc temend" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(UNID_END[g.field])+'" target="_blank" rel="noopener" data-end="'+esc(UNID_END[g.field])+'" aria-label="Unidade '+esc(g.field)+': '+esc(UNID_END[g.field])+' (abre o mapa)"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Unidade '+esc(g.field)+'</a>':'<div class="rloc"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Unidade '+esc(g.field)+'</div>'):'')+(op&&op.end&&g.field&&UNID_END[g.field]?'<p class="mmend">'+esc(UNID_END[g.field])+'</p>':'')+
     (g.obs?'<div class="robs '+(g.obsT==='ok'?'ok':'av')+'"><span aria-hidden="true">'+(g.obsT==='ok'?'✅':'⚠️')+'</span><span>'+esc(g.obs)+'</span></div>':'')+
     suspHTML(g)+'<a class="go'+(g.st==='ao vivo'?' lv':'')+'" href="#'+g.id+'">'+(g.st==='ao vivo'?'● Ao vivo'+(g.min!=null?' · '+g.min+"'":''):g.st==='encerrado'?'Saiba como foi':g.st==='adiado'?'Adiado':g.st==='cancelado'?'Cancelado':'Detalhes do jogo')+'</a></div>';}
 function libJogosBox(G){
@@ -356,7 +356,9 @@ function libSemiHTML(){
   if(!LIB.teams.length)return libGruposHTML();
   var m=libMataMata();
   return '<p class="muted" style="margin:0 0 16px">Semifinais cruzadas: o 1º do Grupo A enfrenta o 2º do Grupo B, e o 1º do Grupo B enfrenta o 2º do Grupo A. Os vencedores vão para a Final Ouro e os perdedores, para a Final Prata.</p>'+
-    '<div class="mmgrid" style="margin-bottom:40px">'+libMMCard('Semifinal 1',m.sf[0].v,m.sf[0].j,m.sf[0].w)+libMMCard('Semifinal 2',m.sf[1].v,m.sf[1].j,m.sf[1].w)+'</div>';
+    '<div class="mmgrid" style="margin-bottom:40px">'+[0,1].map(function(i){var s=m.sf[i],t='Semifinal '+(i+1);
+      // jogo cadastrado: mesmo formato dos jogos das rodadas, com a unidade e o endereço (10/12/2026, pedido do Deko)
+      return s.j?'<div class="card mmrg"><div class="mmtop"><span class="chip">'+t+'</span></div>'+rgameHTML(s.j,{end:1})+'</div>':libMMCard(t,s.v,s.j,s.w);}).join('')+'</div>';
 }
 function libFinalHTML(){
   if(!LIB.teams.length)return libGruposHTML();
