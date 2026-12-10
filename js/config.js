@@ -19,5 +19,7 @@ var CONFIG={VERSAO_TERMOS:'2026-09',
   /* Próximo evento (10/12/2026, pedido do Deko): o atleta marcado como "confirmado" no cadastro (painel → Usuários)
      vê este evento na linha do tempo da carreira. Para trocar de evento, mude o nome e o mês aqui. */
   PROXIMO_EVENTO:{nome:'FF Pro League · 1ª Temporada 2027',quando:'jan 2027'},
+  /* Eventos seguintes, só para a linha do tempo (2 bolinhas a mais depois do próximo evento; calendário da página FF Pro League). */
+  EVENTOS_DEPOIS:[{nome:'Copa FF 2027',quando:'jul 2027'},{nome:'FF Pro League · 2ª Temporada 2027',quando:'ago 2027'}],
   /* Unidades que aparecem no campo "Unidade FF" da pré-inscrição, em ordem alfabética. */
   UNIDADES:['Barra Funda','Campo Belo','Guarulhos','Mooca','Morumbi','Tucuruvi','Vila Mariana','Villa Lobos']};

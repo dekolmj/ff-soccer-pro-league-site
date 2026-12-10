@@ -184,5 +184,7 @@ function crLinhaTempo(C){
   return '<div class="card crtl"><h3 class="crh" style="text-align:left">Linha do tempo</h3><ol class="crtl-l">'+it+
     // confirmado no próximo evento (cadastro do atleta no painel): o evento aparece com o selo de confirmado
     (C.atleta&&C.atleta.confirmado_proximo&&CONFIG.PROXIMO_EVENTO?'<li class="crtl-i prox conf"><span class="crtl-q">'+esc(CONFIG.PROXIMO_EVENTO.quando||'Em breve')+'</span><span class="crtl-p"><span class="badge">✓</span></span><div class="crtl-t"><b>'+esc(CONFIG.PROXIMO_EVENTO.nome)+'</b><span class="crtl-c">✅ Confirmado</span><span>Próximo evento</span></div></li>':
-    '<li class="crtl-i prox"><span class="crtl-q">Em breve</span><span class="crtl-p"><span class="badge">+</span></span><div class="crtl-t"><b>Próxima competição</b><span>A história continua</span></div></li>')+'</ol></div>';
+    '<li class="crtl-i prox"><span class="crtl-q">'+esc(CONFIG.PROXIMO_EVENTO?CONFIG.PROXIMO_EVENTO.quando:'Em breve')+'</span><span class="crtl-p"><span class="badge">+</span></span><div class="crtl-t"><b>'+esc(CONFIG.PROXIMO_EVENTO?CONFIG.PROXIMO_EVENTO.nome:'Próxima competição')+'</b><span>A história continua</span></div></li>')+
+    // mais 2 bolinhas com os eventos seguintes do calendário (10/12/2026, pedido do Deko)
+    (CONFIG.EVENTOS_DEPOIS||[]).map(function(e){return '<li class="crtl-i prox fut"><span class="crtl-q">'+esc(e.quando||'')+'</span><span class="crtl-p"><span class="badge">+</span></span><div class="crtl-t"><b>'+esc(e.nome)+'</b><span>Em breve</span></div></li>';}).join('')+'</ol></div>';
 }
