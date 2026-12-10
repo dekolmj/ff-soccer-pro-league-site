@@ -108,8 +108,8 @@ function crPainel(C,c,k,vis){
       var lances=(g.g?'<span title="Gols">⚽'+(g.g>1?'×'+g.g:'')+'</span>':'')+(g.a?'<span title="Assistências">🅰️'+(g.a>1?'×'+g.a:'')+'</span>':'')+
         (g.ca?'<span title="Amarelo">🟨'+(g.ca>1?'×'+g.ca:'')+'</span>':'')+(g.cv?'<span title="Vermelho">🟥</span>':'')+(g.mvp?'<span class="chip gold">⭐ MVP</span>':'');
       var corpo='<span class="crdt">'+crData(g.date)+(c?'':'<small>'+esc(g.comp.nome)+'</small>')+'</span>'+
-        '<span class="crop">'+crBadge(g.op,tim,'sm')+'<span>'+(g.casa?'x ':'@ ')+crNomeTime(g.op,tim)+'</span></span>'+
-        '<span class="crres"><span class="form"><i class="'+g.res+'">'+g.res+'</i></span><b>'+g.mg+' x '+g.og+'</b></span><span class="crlan">'+lances+'</span>';
+        '<span class="crop">'+crBadge(g.op,tim,'sm')+'<span>x '+crNomeTime(g.op,tim)+'</span><i class="crcf'+(g.casa?'':' fora')+'">'+(g.casa?'Casa':'Fora')+'</i></span>'+
+        '<span class="crres"><span class="form"><i class="'+g.res+'">'+g.res+'</i></span><b>'+g.mg+' x '+g.og+'</b></span><span class="crlan"><i class="crcf m'+(g.casa?'':' fora')+'">'+(g.casa?'Casa':'Fora')+'</i>'+lances+'</span>';
       return g.id?'<a class="crjogo" href="#'+g.id+'">'+corpo+'</a>':'<div class="crjogo">'+corpo+'</div>';}).join('')+'</div>'
       :'<p class="muted" style="margin:0">Nenhum jogo com súmula fechada ainda.</p>')+'</div>';
 }
