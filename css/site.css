@@ -1322,3 +1322,14 @@ a.crjogo:hover{border-color:var(--gold2)}
 @media (max-width:700px){.crstats{grid-template-columns:repeat(6,1fr)}.crstats>div{grid-column:span 2}.crstats.c5>div:nth-child(n+4){grid-column:span 3}}
 @media (max-width:560px){.crop .crcf{display:none}.crcf.m{display:inline-block}.crjogo{grid-template-columns:56px minmax(0,1fr) auto;row-gap:4px}.crlan{grid-column:2/-1;justify-content:flex-start;min-width:0}.crposw{grid-template-columns:120px 1fr}.crstats b{font-size:28px}}
 .mmrg .rgame{border-bottom:0;padding-bottom:0}.mmend{margin:-2px 0 4px;text-align:center;font-size:13px;color:var(--mute)}
+/* Semifinais: letras maiores (10/12/2026, pedido do Deko) */
+.mmrg .mmtop .chip{font-size:14px;padding:4px 12px}
+.mmrg .rgame{gap:12px}
+.mmrg .rgame .meta{font-size:17px}
+.mmrg .rgame .ln .h,.mmrg .rgame .ln .a{font-size:21px;font-weight:600}
+.mmrg .rgame .ln .badge.sm{width:32px;height:32px}
+.mmrg .rgame .ln .x{font-size:18px}
+.mmrg .rgame .rloc{font-size:16px;padding:6px 16px}
+.mmrg .mmend{font-size:15px}
+.mmrg .rgame .go{font-size:16px}
+@media (max-width:480px){.mmrg .rgame .ln .h,.mmrg .rgame .ln .a{font-size:15.5px}.mmrg .rgame .ln .badge.sm{width:26px;height:26px}.mmrg .rgame .meta{font-size:15px}}
