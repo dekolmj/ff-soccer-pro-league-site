@@ -266,10 +266,8 @@ P.atleta=function(id,dentro){
   var rows=p.games.map(function(x){var g=ALLGAMES.filter(function(y){return y.id===x.g;})[0];if(!g)return '';var home=g.h===p.team,op=home?g.a:g.h,my=home?g.gh:g.ga,th=home?g.ga:g.gh,res=my>th?'V':my<th?'D':'E';
     return '<tr><td class="l">'+g.r+'</td><td class="l"><a href="#'+g.id+'" class="row" style="gap:8px">'+badge(op,'sm')+tn(op)+'</a></td><td><span class="form"><i class="'+res+'">'+res+'</i></span> '+my+' x '+th+'</td><td>'+(x.gl||'–')+'</td><td>'+(g.mvp===p.id?'⭐':'')+'</td></tr>';}).join('');
   var mvpR=ALLGAMES.filter(function(g){return g.mvp===p.id;}).map(function(g){return '<span class="chip gold">⭐ MVP · rodada '+g.r+'</span>';}).join('');
-  var corpo='<div class="prof" data-n="'+p.num+'"><div class="avatar'+(FOTOS[p.id]?' ret':'')+'" style="'+avBg(p.id)+'"></div><div style="display:grid;gap:8px;position:relative"><span class="k">'+(posn(p)?posn(p)+' · ':'')+esc(t.n)+' · Nº '+p.num+'</span><h1>'+esc(p.n)+'</h1>'+
-    (p.unit?'<div class="row" style="flex-wrap:wrap;gap:6px"><span class="chip" style="background:rgba(0,0,0,.6);color:#FAF9F5;border-color:transparent">Unidade '+esc(p.unit)+'</span></div>':'')+'</div></div>'+
-  // Carreira (10/12/2026, pedido do Deko): todas as competições do atleta, em js/carreira.js (era só a competição atual)
-  '<h2 style="margin:30px 0 14px">Carreira</h2>'+carreiraHTML(Object.keys(ATL_PID).filter(function(k){return ATL_PID[k]===p.id;})[0]);
+  // página do atleta no modelo do Sofascore (10/12/2026, pedido do Deko): cabeçalho, números, partidas e carreira em js/carreira.js
+  var corpo=carreiraHTML(Object.keys(ATL_PID).filter(function(k){return ATL_PID[k]===p.id;})[0]);
   // dentro = mostrado na área do atleta (Meu perfil público), sem o “‹ Atletas” do Campeonato
   if(dentro)return corpo;
   return '<div class="wrap"><div class="phead">'+(lib?'<a class="more" href="#time-'+t.id+'">‹ '+esc(t.n)+'</a>':'<a class="more" href="#atletas">‹ Atletas</a>')+'</div>'+corpo+'</div>';

@@ -31,7 +31,7 @@ function carreiraDe(aid){
       var cnt=function(t,campo){return es.filter(function(e){return e.tipo===t&&e[campo||'atleta_id']===aid;}).length;};
       var dh=j.data_hora?dataBrasilia(j.data_hora):{date:null,time:''};
       var sid=(lib?'jogo-lib-':'jogo-')+j.rodada+'-'+j.ordem,ok=ALLGAMES.some(function(g){return g.id===sid&&g.h===j.time_casa&&g.a===j.time_fora;});
-      return {id:ok?sid:null,date:dh.date,r:j.rodada,grupo:j.grupo||'',casa:casa,op:casa?j.time_fora:j.time_casa,mg:mg,og:og,
+      return {id:ok?sid:null,date:dh.date,r:j.rodada,grupo:j.grupo||'',casa:casa,eu:casa?j.time_casa:j.time_fora,op:casa?j.time_fora:j.time_casa,mg:mg,og:og,
         res:mg>og?'V':mg<og?'D':'E',g:cnt('gol'),a:cnt('gol','atleta2_id'),gc:cnt('gol_contra'),ca:cnt('cartao_amarelo'),cv:cnt('cartao_vermelho'),mvp:j.mvp_atleta_id===aid};
     }).sort(function(p,q){return (p.date?p.date.getTime():0)-(q.date?q.date.getTime():0)||p.r-q.r;});
     var n={j:jogos.length,g:0,a:0,ca:0,cv:0,mvp:0,v:0,e:0,d:0};
@@ -41,7 +41,7 @@ function carreiraDe(aid){
   }).sort(function(p,q){return q.id-p.id;});
   var tot={comps:comps.length,j:0,g:0,a:0,ca:0,cv:0,mvp:0,v:0,e:0,d:0,pro:comps.some(function(c){return !c.lib;})};
   comps.forEach(function(c){['j','g','a','ca','cv','mvp','v','e','d'].forEach(function(k){tot[k]+=c.n[k];});});
-  return {atleta:at,posicoes:at?(at.posicoes&&at.posicoes.length?at.posicoes:(at.posicao?[at.posicao]:[])):[],unidade:at?un[at.unidade_id]||'':'',
+  return {atleta:at,foto:at&&at.foto_url||'',posicoes:at?(at.posicoes&&at.posicoes.length?at.posicoes:(at.posicao?[at.posicao]:[])):[],unidade:at?un[at.unidade_id]||'':'',
     comps:comps,tot:tot,tim:tim};
 }
 
@@ -81,65 +81,90 @@ function crCampo(ps){
     '<i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>'+
     ps.map(function(p,i){return (CR_POS[p]||[]).map(function(xy){return '<span class="crp'+(i===0?' um':'')+'" style="left:'+xy[0]+'%;top:'+xy[1]+'%">'+esc(p)+'</span>';}).join('');}).join('')+'</div>';}
 
-// Quadros de números (como "Meus números")
-function crStats(n,comAssist){
-  return '<div class="stats crstats c'+(comAssist?6:5)+'">'+[[n.j,'Jogos'],[n.g,'Gols']].concat(comAssist?[[n.a,'Assist.']]:[]).concat([[n.mvp,'MVPs'],[n.ca,'Amarelos'],[n.cv,'Vermelhos']])
-    .map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('')+'</div>';}
 
-// Painel de uma competição (ou da carreira toda, c = null)
-function crPainel(C,c,k,vis){
-  var js=c?c.jogos:[].concat.apply([],C.comps.slice().reverse().map(function(x){return x.jogos.map(function(g){g.comp=x;return g;});}));
-  var n=c?c.n:C.tot,assist=c?!c.lib:C.tot.pro,tim=C.tim;
-  var media=n.j?(n.g/n.j).toFixed(2).replace('.',','):'0',apr=n.j?Math.round((n.v*3+n.e)/(n.j*3)*100):0;
-  var forma=js.slice(-5);
-  var maxG=Math.max(3,Math.max.apply(null,js.map(function(g){return g.g;}).concat([0])));
-  var barras=js.slice(-12);
-  return '<div class="crpainel" data-k="'+k+'"'+(vis?'':' hidden')+'>'+crStats(n,assist)+
-    '<div class="crmini"><div><span class="lbl">Gols por jogo</span><b>'+media+'</b></div>'+
-      '<div><span class="lbl">V · E · D</span><b>'+n.v+' · '+n.e+' · '+n.d+'</b></div>'+
-      '<div><span class="lbl">Aproveitamento</span><b>'+apr+'%</b></div>'+
-      '<div><span class="lbl">Forma recente</span>'+(forma.length?'<span class="form">'+forma.map(function(g){return '<i class="'+g.res+'" title="'+g.mg+' x '+g.og+'">'+g.res+'</i>';}).join('')+'</span>':'<b>–</b>')+'</div></div>'+
-    (barras.length?'<div class="crbars" aria-label="Gols em cada jogo">'+barras.map(function(g){
-      return '<div class="crbar" title="'+crNomeTime(g.op,tim).replace(/"/g,'')+' · '+g.mg+' x '+g.og+'"><small>'+(g.mvp?'⭐':g.g||'')+'</small>'+
-        '<i class="'+g.res+'" style="height:'+(g.g?Math.max(10,Math.round(g.g/maxG*72)):4)+'px"></i>'+crBadge(g.op,tim,'sm')+'<em>'+crData(g.date).slice(0,5)+'</em></div>';}).join('')+'</div>'+
-      '<p class="muted crleg">Cada barra é um jogo (os últimos '+barras.length+'): a altura mostra os gols dele, a cor o resultado do time (verde vitória, cinza empate, vermelho derrota) e ⭐ quando foi o MVP.</p>':'')+
-    '<h3 style="margin:22px 0 10px">Jogos</h3>'+
-    (js.length?'<div class="crjogos">'+js.slice().reverse().map(function(g){
-      var lances=(g.g?'<span title="Gols">⚽'+(g.g>1?'×'+g.g:'')+'</span>':'')+(g.a?'<span title="Assistências">🅰️'+(g.a>1?'×'+g.a:'')+'</span>':'')+
-        (g.ca?'<span title="Amarelo">🟨'+(g.ca>1?'×'+g.ca:'')+'</span>':'')+(g.cv?'<span title="Vermelho">🟥</span>':'')+(g.mvp?'<span class="chip gold">⭐ MVP</span>':'');
-      var corpo='<span class="crdt">'+crData(g.date)+(c?'':'<small>'+esc(g.comp.nome)+'</small>')+'</span>'+
-        '<span class="crop">'+crBadge(g.op,tim,'sm')+'<span>x '+crNomeTime(g.op,tim)+'</span><i class="crcf'+(g.casa?'':' fora')+'">'+(g.casa?'Casa':'Fora')+'</i></span>'+
-        '<span class="crres"><span class="form"><i class="'+g.res+'">'+g.res+'</i></span><b>'+g.mg+' x '+g.og+'</b></span><span class="crlan"><i class="crcf m'+(g.casa?'':' fora')+'">'+(g.casa?'Casa':'Fora')+'</i>'+lances+'</span>';
-      return g.id?'<a class="crjogo" href="#'+g.id+'">'+corpo+'</a>':'<div class="crjogo">'+corpo+'</div>';}).join('')+'</div>'
-      :'<p class="muted" style="margin:0">Nenhum jogo com súmula fechada ainda.</p>')+'</div>';
+/* ---------- Página no modelo do Sofascore (10/12/2026, pedido do Deko com o print da página do jogador) ----------
+   Cabeçalho (foto, nome, time, dados e último jogo) · coluna da esquerda (números da carreira, gols por mês, posição)
+   · quadro com as abas Partidas, Temporada e Carreira e a escolha da competição. */
+var CR_MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function crRes(r){return '<span class="crr '+r+'" title="'+({V:'Vitória',E:'Empate',D:'Derrota'})[r]+'">'+r+'</span>';}
+function crComp(c){return '<img class="crcomp" src="assets/escudo.webp" alt="" title="'+esc(c.nome)+'">';}
+// Linha de uma partida (como a lista de partidas do Sofascore)
+function crLinha(g,tim,assist){
+  var h=g.casa?g.eu:g.op,a=g.casa?g.op:g.eu,gh=g.casa?g.mg:g.og,ga=g.casa?g.og:g.mg;
+  var tm=function(t){return '<span class="crtm'+(t===g.eu?' eu':'')+'">'+crBadge(t,tim,'sm')+'<span>'+crNomeTime(t,tim)+'</span></span>';};
+  var num=function(v){return '<span class="crn'+(v?' on':'')+'">'+(v||'-')+'</span>';};
+  var corpo=crComp(g.comp)+'<span class="crdt2">'+crData(g.date).slice(0,5)+'<small>'+(g.casa?'Casa':'Fora')+'</small></span>'+
+    '<span class="crtms">'+tm(h)+tm(a)+'</span><span class="crpl"><b>'+gh+'</b><b>'+ga+'</b></span>'+crRes(g.res)+
+    '<span class="crmvp'+(g.mvp?' on':'')+'" title="MVP">'+(g.mvp?'⭐':'-')+'</span>'+num(g.g)+(assist?num(g.a):'')+num(g.ca)+num(g.cv);
+  return g.id?'<a class="crlin" href="#'+g.id+'">'+corpo+'</a>':'<div class="crlin">'+corpo+'</div>';
+}
+function crCabLinha(assist){
+  return '<div class="crlin crhd" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span title="MVP">⭐</span><span title="Gols">⚽</span>'+(assist?'<span title="Assistências">🅰️</span>':'')+
+    '<span title="Amarelos"><i class="crcard am"></i></span><span title="Vermelhos"><i class="crcard vm"></i></span></div>';}
+function crNums(n,assist,grande){
+  return '<div class="crnums'+(grande?' g':'')+(assist?'':' c5')+'">'+[[n.j,'Jogos'],[n.g,'Gols']].concat(assist?[[n.a,'Assist.']]:[]).concat([[n.mvp,'MVPs'],[n.ca,'Amarelos'],[n.cv,'Vermelhos']])
+    .map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('')+'</div>';}
+// Gols por mês (no lugar do "índice" do Sofascore): do 1º mês com jogo até o último, no máximo 12 meses
+function crMeses(js){
+  if(!js.length)return '<p class="muted" style="margin:0">Ainda sem jogos.</p>';
+  var dts=js.filter(function(g){return g.date;});if(!dts.length)return '';
+  var ult=dts[dts.length-1].date,ini=new Date(ult.getFullYear(),ult.getMonth()-11,1),pri=dts[0].date;
+  if(pri>ini)ini=new Date(pri.getFullYear(),pri.getMonth(),1);
+  var ms=[];for(var d=new Date(ini);d<=ult;d=new Date(d.getFullYear(),d.getMonth()+1,1))ms.push({y:d.getFullYear(),m:d.getMonth(),g:0,j:0});
+  js.forEach(function(g){if(!g.date)return;var x=ms.filter(function(k){return k.y===g.date.getFullYear()&&k.m===g.date.getMonth();})[0];if(x){x.j++;x.g+=g.g;}});
+  var mx=Math.max(3,Math.max.apply(null,ms.map(function(k){return k.g;})));
+  return '<div class="crmes">'+ms.map(function(k){return '<div title="'+k.j+(k.j===1?' jogo':' jogos')+' · '+k.g+(k.g===1?' gol':' gols')+'"><small>'+(k.j?k.g:'-')+'</small>'+
+    '<i style="height:'+(k.j?Math.max(6,Math.round(k.g/mx*90)):3)+'px"'+(k.j?'':' class="nada"')+'></i><em>'+CR_MES[k.m]+'</em></div>';}).join('')+'</div>'+
+    '<p class="muted crleg">Gols em cada mês (passe o dedo ou o mouse para ver os jogos do mês).</p>';
 }
 
 // Página da carreira. aid = id do atleta no banco.
 function carreiraHTML(aid){
   var C=carreiraDe(aid);
   if(!C)return '<div class="card"><p class="muted" style="margin:0">'+(BANCO_ERRO?'Não foi possível carregar a carreira agora.':'Carregando a carreira…')+'</p></div>';
-  if(!C.comps.length)return '<div class="card"><p class="muted" style="margin:0">Ainda sem competições. Assim que entrar num time e jogar, a carreira aparece aqui.</p></div>';
-  var tim=C.tim,t=C.tot;
-  // abre na competição mais recente; "Carreira toda" (soma de tudo) só aparece com mais de uma competição
-  var abas=(C.comps.length>1?[['Carreira toda',null]]:[]).concat(C.comps.map(function(c){return [c.nome,c];})),ini=C.comps.length>1?1:0;
-  return '<div class="crwrap">'+
-    '<div class="crres1"><span class="lbl">Na FF Soccer</span><b>'+t.comps+'</b> '+(t.comps===1?'competição':'competições')+' · <b>'+t.j+'</b> '+(t.j===1?'jogo':'jogos')+' · <b>'+t.g+'</b> '+(t.g===1?'gol':'gols')+' · <b>'+t.mvp+'</b> '+(t.mvp===1?'MVP':'MVPs')+'</div>'+
-    '<div class="grid2 crgrid"><div class="card"><div class="crsel" role="tablist" aria-label="Competição">'+abas.map(function(x,i){
-        return '<button type="button" role="tab" data-k="'+i+'" aria-selected="'+(i===ini)+'"'+(i===ini?' class="on"':'')+'>'+esc(x[0])+'</button>';}).join('')+'</div>'+
-      abas.map(function(x,i){return crPainel(C,x[1],i,i===ini);}).join('')+'</div>'+
-    '<div style="display:grid;gap:18px;align-content:start">'+
-      '<div class="card"><h3 style="margin-bottom:12px">Posição</h3><div class="crposw">'+crCampo(C.posicoes)+
-        '<div class="crposl">'+(C.posicoes.length?C.posicoes.map(function(p,i){return '<div><span class="lbl">'+(i===0?'Principal':i+1+'ª opção')+'</span><b>'+esc(POSN[p]||p)+'</b></div>';}).join(''):'<p class="muted" style="margin:0">Posição ainda não informada.</p>')+
-        (C.unidade?'<div><span class="lbl">Unidade FF</span><b>'+esc(C.unidade)+'</b></div>':'')+'</div></div></div>'+
-      '<div class="card"><h3 style="margin-bottom:12px">Trajetória</h3><div class="crtraj">'+C.comps.map(function(c){
-        return '<div class="crt">'+(c.time?crBadge(c.time,tim,''):'<span class="badge">?</span>')+'<div><b>'+(c.time?crNomeTime(c.time,tim):'Sem time')+(c.num!=null?' · Nº '+c.num:'')+'</b>'+
-          '<span>'+esc(c.nome)+(c.andamento?' · <em>em andamento</em>':'')+'</span>'+(c.campanha?'<span class="crcamp">'+esc(c.campanha)+'</span>':'')+
-          '<small>'+c.n.j+(c.n.j===1?' jogo':' jogos')+' · '+c.n.g+(c.n.g===1?' gol':' gols')+(c.lib?'':' · '+c.n.a+' assist.')+' · '+c.n.mvp+(c.n.mvp===1?' MVP':' MVPs')+'</small></div></div>';}).join('')+'</div></div>'+
-    '</div></div></div>';
+  var tim=C.tim,t=C.tot,at=C.atleta||{},atual=C.comps[0]||null;
+  var todos=[].concat.apply([],C.comps.slice().reverse().map(function(c){return c.jogos.map(function(g){g.comp=c;return g;});}));
+  var ult=todos[todos.length-1]||null;
+  // cabeçalho
+  var info=[C.posicoes[0]?'<span>⚽ '+esc(POSN[C.posicoes[0]]||C.posicoes[0])+'</span>':'',atual&&atual.num!=null?'<span>👕 Número '+atual.num+'</span>':'',
+    C.unidade?'<span>📍 Unidade '+esc(C.unidade)+'</span>':'','<span>🏆 '+t.comps+(t.comps===1?' competição':' competições')+'</span>'].join('');
+  var cab='<div class="card crcab"><div class="crid"><div class="crfoto"'+(C.foto?' style="background-image:url('+esc(C.foto)+')"':'')+'>'+(C.foto?'':esc((at.nome||'?')[0]))+'</div>'+
+      '<div><h2>'+esc(at.nome||'')+'</h2>'+(atual&&atual.time?'<div class="crtime">'+crBadge(atual.time,tim,'')+'<div><b>'+crNomeTime(atual.time,tim)+'</b><small>'+esc(atual.nome)+'</small></div></div>':'')+'</div></div>'+
+    '<div class="crult"><span class="lbl">Último jogo</span>'+(ult?'<div class="crultc">'+crComp(ult.comp)+'<span class="crdt2">'+crData(ult.date).slice(0,5)+'<small>Enc.</small></span>'+
+        '<span class="crtms">'+[ult.casa?ult.eu:ult.op,ult.casa?ult.op:ult.eu].map(function(x){return '<span class="crtm'+(x===ult.eu?' eu':'')+'">'+crBadge(x,tim,'sm')+'<span>'+crNomeTime(x,tim)+'</span></span>';}).join('')+'</span>'+
+        '<span class="crpl"><b>'+(ult.casa?ult.mg:ult.og)+'</b><b>'+(ult.casa?ult.og:ult.mg)+'</b></span>'+crRes(ult.res)+'</div>':'<p class="muted" style="margin:6px 0 0">Ainda não jogou.</p>')+'</div>'+
+    '<div class="crinfo">'+info+'</div></div>';
+  if(!C.comps.length)return '<div class="crwrap">'+cab+'<div class="card"><p class="muted" style="margin:0">Ainda sem competições. Assim que entrar num time e jogar, a carreira aparece aqui.</p></div></div>';
+  // escolha da competição (como o "Todas as competições" do Sofascore)
+  var ops=[['t','Todas as competições',null]].concat(C.comps.map(function(c,i){return ['c'+i,c.nome,c];}));
+  var painel=function(k,c){
+    var js=c?c.jogos:todos,n=c?c.n:t,assist=c?!c.lib:t.pro,apr=n.j?Math.round((n.v*3+n.e)/(n.j*3)*100):0,media=n.j?(n.g/n.j).toFixed(2).replace('.',','):'0';
+    var forma=js.slice(-5);
+    return '<div class="crk" data-k="'+k+'"'+(k==='t'?'':' hidden')+'>'+
+      '<div class="crab" data-ab="partidas">'+(js.length?crCabLinha(assist)+js.slice().reverse().map(function(g){return crLinha(g,tim,assist);}).join(''):'<p class="muted crvaz">Nenhum jogo com súmula fechada ainda.</p>')+'</div>'+
+      '<div class="crab" data-ab="temporada" hidden>'+crNums(n,assist,true)+
+        '<div class="crmini"><div><span class="lbl">Gols por jogo</span><b>'+media+'</b></div><div><span class="lbl">V · E · D</span><b>'+n.v+' · '+n.e+' · '+n.d+'</b></div>'+
+        '<div><span class="lbl">Aproveitamento</span><b>'+apr+'%</b></div><div><span class="lbl">Forma recente</span>'+(forma.length?'<span class="crforma">'+forma.map(function(g){return crRes(g.res);}).join('')+'</span>':'<b>–</b>')+'</div></div>'+
+        (c&&c.campanha?'<p class="crcampt">Campanha do time: <b>'+esc(c.campanha)+'</b></p>':'')+'</div></div>';};
+  var carreira='<div class="crab" data-ab="carreira" hidden><div class="crtab"><div class="crtr crth"><span>Competição</span><span>Time</span><span>J</span><span>G</span>'+(t.pro?'<span>A</span>':'')+'<span>⭐</span></div>'+
+    C.comps.map(function(c){return '<div class="crtr"><span><b>'+esc(c.nome)+'</b><small>'+(c.campanha?esc(c.campanha):'')+(c.andamento?(c.campanha?' · ':'')+'em andamento':'')+'</small></span>'+
+      '<span class="crtc">'+(c.time?crBadge(c.time,tim,'sm')+'<span>'+crNomeTime(c.time,tim)+(c.num!=null?' · Nº '+c.num:'')+'</span>':'–')+'</span>'+
+      '<span>'+c.n.j+'</span><span>'+c.n.g+'</span>'+(t.pro?'<span>'+(c.lib?'–':c.n.a)+'</span>':'')+'<span>'+c.n.mvp+'</span></div>';}).join('')+'</div></div>';
+  var esq='<div class="crcol">'+
+    '<div class="card"><h3 class="crh">Na FF Soccer</h3>'+crNums(t,t.pro,false)+'</div>'+
+    '<div class="card"><h3 class="crh">Gols por mês</h3>'+crMeses(todos)+'</div>'+
+    '<div class="card"><h3 class="crh">Posição</h3><div class="crposw">'+crCampo(C.posicoes)+'<div class="crposl">'+(C.posicoes.length?C.posicoes.map(function(p,i){return '<div><span class="lbl">'+(i===0?'Principal':i+1+'ª opção')+'</span><b>'+esc(POSN[p]||p)+'</b></div>';}).join(''):'<p class="muted" style="margin:0">Posição ainda não informada.</p>')+'</div></div></div></div>';
+  var dir='<div class="card crmain"><nav class="crabas" role="tablist">'+[['partidas','Partidas'],['temporada','Temporada'],['carreira','Carreira']].map(function(x,i){
+      return '<button type="button" role="tab" data-ab="'+x[0]+'" aria-selected="'+(i===0)+'"'+(i===0?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</nav>'+
+    '<div class="crfil"><select class="crselc" aria-label="Competição">'+ops.map(function(o){return '<option value="'+o[0]+'">'+esc(o[1])+'</option>';}).join('')+'</select></div>'+
+    ops.map(function(o){return painel(o[0],o[2]);}).join('')+carreira+'</div>';
+  return '<div class="crwrap">'+cab+'<div class="crgrid2">'+esq+dir+'</div></div>';
 }
-
-// Troca a competição escolhida (botões no topo do quadro)
-document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('.crsel button');if(!b)return;
-  var w=b.closest('.crwrap');if(!w)return;var k=b.getAttribute('data-k');
-  w.querySelectorAll('.crsel button').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);});
-  w.querySelectorAll('.crpainel').forEach(function(p){p.hidden=p.getAttribute('data-k')!==k;});});
+// Abas (Partidas · Temporada · Carreira) e escolha da competição
+function crAtualiza(w){var ab=(w.querySelector('.crabas button.on')||{}).getAttribute?w.querySelector('.crabas button.on').getAttribute('data-ab'):'partidas',k=w.querySelector('.crselc').value;
+  w.querySelector('.crfil').hidden=ab==='carreira';
+  w.querySelectorAll('.crk').forEach(function(p){p.hidden=ab==='carreira'||p.getAttribute('data-k')!==k;p.querySelectorAll('.crab').forEach(function(x){x.hidden=x.getAttribute('data-ab')!==ab;});});
+  w.querySelector('.crab[data-ab="carreira"]').hidden=ab!=='carreira';}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('.crabas button');if(!b)return;var w=b.closest('.crwrap');if(!w)return;
+  w.querySelectorAll('.crabas button').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);});crAtualiza(w);});
+document.addEventListener('change',function(ev){if(!ev.target.classList||!ev.target.classList.contains('crselc'))return;var w=ev.target.closest('.crwrap');if(w)crAtualiza(w);});
