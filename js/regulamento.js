@@ -66,6 +66,7 @@ var REG_CAP=[
  '<p>A classificação será definida pela pontuação obtida pelas equipes. Em caso de igualdade, serão aplicados os seguintes critérios, rigorosamente nesta ordem:</p>'+
  '<ol><li>Maior pontuação.</li><li>Maior número de vitórias.</li><li>Melhor saldo de gols.</li><li>Maior número de gols marcados.</li><li>Confronto direto, quando aplicável.</li><li>Sorteio realizado pela organização.</li></ol>'+
  '<h4>Semifinais</h4><ul><li><b>Semifinal 1:</b> 1º colocado do Grupo A × 2º colocado do Grupo B.</li><li><b>Semifinal 2:</b> 1º colocado do Grupo B × 2º colocado do Grupo A.</li></ul>'+
+ '<p>Em caso de empate no tempo regulamentar, a equipe que obteve a melhor campanha na primeira fase terá a vantagem do empate, garantindo sua classificação para a final.</p>'+
  '<p>Locais previstos para as semifinais: as semifinais deverão acontecer, preferencialmente, em uma das seguintes unidades da FF Soccer Academy:</p>'+
  '<ul><li>📍 Villa Lobos</li><li>📍 Barra Funda</li><li>📍 Tucuruvi</li></ul>'+
  '<p>A escolha definitiva dos locais será realizada pela organização, considerando a disponibilidade das quadras, as condições estruturais, a logística e a segurança dos participantes.</p>'+
