@@ -327,12 +327,17 @@ function aoVivoCarregar(){
    sem grupo, entre os times certos; o placar e o vencedor vêm da súmula fechada. */
 function libGrupoFim(G){return !!G&&G.games.length>0&&G.games.every(function(g){return g.st==='encerrado'||g.st==='cancelado';});}
 function libVaga(letra,pos){var G=LIB.grupos.filter(function(x){return x.g===letra;})[0],x=G&&G.st[pos-1],jogou=G&&G.games.some(function(g){return g.st==='encerrado';});
-  return {lbl:pos+'º do Grupo '+letra,t:libGrupoFim(G)&&x?x.t:null,hoje:!libGrupoFim(G)&&jogou&&x?x.t:null};}
+  return {lbl:pos+'º do Grupo '+letra,t:libGrupoFim(G)&&x?x.t:null,r:x||null,hoje:!libGrupoFim(G)&&jogou&&x?x.t:null};}
 function libJogoEntre(a,b){if(!a||!b)return null;return (LIB.extras||[]).filter(function(g){return (g.h===a.id&&g.a===b.id)||(g.h===b.id&&g.a===a.id);})[0]||null;}
 function libVencedor(j){if(!j||j.st!=='encerrado'||j.gh==null||j.gh===j.ga)return null;return TM[j.gh>j.ga?j.h:j.a];}
+// Melhor campanha na 1ª fase: pontos, vitórias, saldo e gols marcados (empate em tudo = sorteio da organização, fica sem definir)
+function libCampanha(a,b){if(!a||!b)return null;var k=['pts','v','sg','gp'];for(var i=0;i<k.length;i++)if(a[k[i]]!==b[k[i]])return a[k[i]]>b[k[i]]?a:b;return null;}
 function libMataMata(){
   var sf=[[libVaga('A',1),libVaga('B',2)],[libVaga('B',1),libVaga('A',2)]].map(function(v){return {v:v,j:libJogoEntre(v[0].t,v[1].t)};});
-  sf.forEach(function(x){x.w=libVencedor(x.j);x.l=x.w?(x.w.id===x.v[0].t.id?x.v[1].t:x.v[0].t):null;});  // l = perdedor (vai para a Final Prata)
+  sf.forEach(function(x){x.w=libVencedor(x.j);
+    // semifinal empatada: passa a melhor campanha na 1ª fase (regulamento, 15/12/2026, pedido do Deko)
+    if(!x.w&&x.j&&x.j.st==='encerrado'&&x.j.gh!=null&&x.j.gh===x.j.ga){var m=libCampanha(x.v[0].r,x.v[1].r);if(m){x.w=TM[m.t.id]||m.t;x.vant=true;}}
+    x.l=x.w?(x.w.id===x.v[0].t.id?x.v[1].t:x.v[0].t):null;});  // l = perdedor (vai para a Final Prata)
   var fv=[{lbl:'Vencedor da Semifinal 1',t:sf[0].w,hoje:null},{lbl:'Vencedor da Semifinal 2',t:sf[1].w,hoje:null}],fj=libJogoEntre(fv[0].t,fv[1].t);
   var pv=[{lbl:'Perdedor da Semifinal 1',t:sf[0].l,hoje:null},{lbl:'Perdedor da Semifinal 2',t:sf[1].l,hoje:null}],pj=libJogoEntre(pv[0].t,pv[1].t);
   return {sf:sf,fin:{v:fv,j:fj,w:libVencedor(fj)},prata:{v:pv,j:pj,w:libVencedor(pj)}};
@@ -344,7 +349,7 @@ function libMMCard(titulo,v,j,w,final){
     var nm='<div class="mmnm"><b>'+(x.t?tn(x.t.id):esc(x.lbl))+'</b><small>'+(x.t?esc(x.lbl):x.hoje?'Hoje: '+tn(x.hoje.id):'A definir')+'</small></div>';
     return '<div class="mmt '+dir+(w&&x.t&&w.id===x.t.id?' mmw':'')+'">'+esc_+nm+'</div>';};
   var rod=!j?'<span class="lbl">'+(v[0].t&&v[1].t?'Jogo ainda não cadastrado':'Aguardando '+(final?'as semifinais':'a fase de grupos'))+'</span>':
-    j.st==='encerrado'?(w?'':'<span class="lbl">Empate no tempo normal</span> ')+'<a class="go" href="#'+j.id+'">Saiba como foi</a>':
+    j.st==='encerrado'?(w?(j.gh===j.ga?'<span class="lbl">Empate: passa '+tn(w.id)+' (melhor campanha)</span> ':''):'<span class="lbl">Empate no tempo normal</span> ')+'<a class="go" href="#'+j.id+'">Saiba como foi</a>':
     '<a class="go'+(j.st==='ao vivo'?' lv':'')+'" href="#'+j.id+'">'+(j.st==='ao vivo'?'● Ao vivo':'Detalhes do jogo')+'</a>';
   return '<div class="card mmcard'+(final==='prata'?' mmprata':final?' mmfinal':'')+'"><div class="mmtop"><span class="chip'+(final==='prata'?' prata':final?' gold':'')+'">'+titulo+'</span><span class="lbl">'+(j?quando(j)+(j.field?' · '+esc(j.field):''):'Data a definir')+'</span></div>'+
     '<div class="mmvs">'+lado(v[0],'mmh')+'<div class="mmplac"><b>'+gl(v[0].t)+'</b><i>×</i><b>'+gl(v[1].t)+'</b></div>'+lado(v[1],'mma')+'</div>'+
@@ -353,10 +358,10 @@ function libMMCard(titulo,v,j,w,final){
 function libSemiHTML(){
   if(!LIB.teams.length)return libGruposHTML();
   var m=libMataMata();
-  return '<p class="muted" style="margin:0 0 16px">Semifinais cruzadas: o 1º do Grupo A enfrenta o 2º do Grupo B, e o 1º do Grupo B enfrenta o 2º do Grupo A. Os vencedores vão para a Final Ouro e os perdedores, para a Final Prata.</p>'+
+  return '<p class="muted" style="margin:0 0 16px">Semifinais cruzadas: o 1º do Grupo A enfrenta o 2º do Grupo B, e o 1º do Grupo B enfrenta o 2º do Grupo A. Os vencedores vão para a Final Ouro e os perdedores, para a Final Prata. Em caso de empate, passa a equipe com a melhor campanha na 1ª fase.</p>'+
     '<div class="mmgrid" style="margin-bottom:40px">'+[0,1].map(function(i){var s=m.sf[i],t='Semifinal '+(i+1);
       // jogo cadastrado: mesmo formato dos jogos das rodadas, com a unidade e o endereço (10/12/2026, pedido do Deko)
-      return s.j?'<div class="card mmrg"><div class="mmtop"><span class="chip">'+t+'</span></div>'+rgameHTML(s.j,{end:1})+'</div>':libMMCard(t,s.v,s.j,s.w);}).join('')+'</div>';
+      return s.j?'<div class="card mmrg"><div class="mmtop"><span class="chip">'+t+'</span></div>'+rgameHTML(s.j,{end:1})+(s.vant?'<p class="mmvant">⚖️ Empate no tempo normal: <b>'+tn(s.w.id)+'</b> vai para a Final Ouro pela melhor campanha na 1ª fase.</p>':'')+'</div>':libMMCard(t,s.v,s.j,s.w);}).join('')+'</div>';
 }
 function libFinalHTML(){
   if(!LIB.teams.length)return libGruposHTML();

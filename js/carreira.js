@@ -60,9 +60,13 @@ function crCampanha(T,tid,todos,tim,lib){
   // mata-mata: jogos sem grupo do time, em ordem de data (1º = semifinal, 2º = final)
   var mm=todos.filter(function(j){return !j.grupo&&(j.time_casa===tid||j.time_fora===tid);}).sort(function(p,q){return String(p.data_hora||'').localeCompare(String(q.data_hora||''));});
   var venceu=function(j){if(!fech(j)||j.gols_casa===j.gols_fora)return null;return (j.gols_casa>j.gols_fora)===(j.time_casa===tid);};
+  // semifinal empatada: passa a melhor campanha na 1ª fase (pontos, vitórias, saldo, gols; 15/12/2026, pedido do Deko)
+  var linha=function(id){var g=(tim[id]||{}).grupo||'',ts=Object.keys(tim).map(function(k){return tim[k];}).filter(function(t){return t.temporada_id===T.id&&(t.grupo||'')===g;}).map(function(t){return {id:t.id};});
+    return tabelaDe(ts,todos.filter(function(j){return g&&j.grupo===g;}).map(conv)).filter(function(s){return s.t.id===id;})[0]||null;};
+  var semi=function(j){var r=venceu(j);if(r!==null||!fech(j))return r;var a=linha(tid),b=linha(j.time_casa===tid?j.time_fora:j.time_casa),m=libCampanha(a,b);return m?m===a:null;};
   if(!mm.length)return pos<=2?txt+' · classificado para a semifinal':txt+' · fase de grupos';
-  if(mm.length===1){var s=venceu(mm[0]);return s===null?'Semifinal':s?'Semifinal · classificado para a Final Ouro':'Semifinal · vai para a Final Prata';}
-  var ouro=venceu(mm[0])!==false,f=venceu(mm[1]),nm=ouro?'Final Ouro':'Final Prata';
+  if(mm.length===1){var s=semi(mm[0]);return s===null?'Semifinal':s?'Semifinal · classificado para a Final Ouro':'Semifinal · vai para a Final Prata';}
+  var ouro=semi(mm[0])!==false,f=venceu(mm[1]),nm=ouro?'Final Ouro':'Final Prata';
   return f===null?nm:f?'🏆 Campeão · '+nm:(ouro?'Vice-campeão · Final Ouro':'2º · Final Prata');
 }
 
