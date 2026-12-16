@@ -364,8 +364,12 @@ function libSemiHTML(){
 function libFinalHTML(){
   if(!LIB.teams.length)return libGruposHTML();
   var m=libMataMata();  // Final Ouro (vencedores das semifinais) e Final Prata (perdedores), 03/11/2026, pedido do Deko
+  // jogo cadastrado: mesmo formato das semifinais e das rodadas, com data, unidade e endereço (16/12/2026, pedido do Deko)
+  var card=function(t,x,f){if(!x.j)return libMMCard(t,x.v,x.j,x.w,f);var pr=f==='prata';
+    return '<div class="card mmrg'+(pr?' mmprata':' mmfinal')+'"><div class="mmtop"><span class="chip'+(pr?' prata':' gold')+'">'+t+'</span></div>'+rgameHTML(x.j,{end:1})+
+      (x.w?'<div class="mmcamp'+(pr?' prata':'')+'">🏆 '+(pr?'Campeão da Final Prata':'Campeão')+': '+tn(x.w.id)+'</div>':'')+'</div>';};
   return '<p class="muted" style="margin:0 0 16px;text-align:center">A <b>Final Ouro</b> reúne os vencedores das semifinais e a <b>Final Prata</b>, os perdedores. Empate nas finais: pênaltis.</p>'+
-    '<div class="mmgrid" style="margin-bottom:40px">'+libMMCard('Final Ouro',m.fin.v,m.fin.j,m.fin.w,true)+libMMCard('Final Prata',m.prata.v,m.prata.j,m.prata.w,'prata')+'</div>';
+    '<div class="mmgrid" style="margin-bottom:40px">'+card('Final Ouro',m.fin,true)+card('Final Prata',m.prata,'prata')+'</div>';
 }
 P['libertadores']=function(tab){
   tab=tab||'';
