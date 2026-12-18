@@ -1425,3 +1425,12 @@ a.crlin:hover{background:var(--card2)}
 /* Semifinal empatada: quem passa pela melhor campanha (15/12/2026, pedido do Deko) */
 .mmvant{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:rgba(242,193,77,.1);border:1px solid rgba(242,193,77,.4);font-size:15px;line-height:1.4;text-align:center;color:var(--text,#FAF9F5)}
 .mmvant b{color:#F2C14D}
+/* Ao vivo maior, no jeito do YouTube (18/12/2026, pedido do Deko): página mais larga, vídeo ocupando quase tudo e chat estreito ao lado, da mesma altura */
+.wrap.avwide{max-width:1760px}
+.avwide .livegrid{grid-template-columns:minmax(0,1fr) 380px;gap:24px}
+.avwide .livegrid.semchat{grid-template-columns:minmax(0,1fr)}
+.avwide .avchat iframe{flex:1;height:auto;min-height:420px}
+@media (max-width:980px){.avwide .livegrid{grid-template-columns:minmax(0,1fr)}}
+.avwide .phead{padding-top:24px;margin-bottom:16px}.avwide .phead h1{font-size:44px;line-height:1}
+.avwide .ytbox{width:min(100%,calc((100vh - 230px) * 16 / 9));margin-inline:auto}
+@media (max-width:980px){.avwide .ytbox{width:100%}}

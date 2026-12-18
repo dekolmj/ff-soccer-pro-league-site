@@ -298,7 +298,7 @@ function ytEmbed(y){return y.video?'https://www.youtube.com/embed/'+y.video+'?re
 function ytAssistir(y){return y.video?'https://www.youtube.com/watch?v='+y.video:'https://www.youtube.com/channel/'+y.canal+'/live';}
 P['ao-vivo']=function(){
   setTimeout(aoVivoCarregar,0);
-  return '<div class="wrap" id="aovivo"><div class="phead"><div class="eyebrow">Canal oficial FF Soccer · YouTube</div><h1>TV FF Soccer</h1></div><p class="muted" id="avMsg">Carregando a transmissão…</p></div>';
+  return '<div class="wrap avwide" id="aovivo"><div class="phead"><div class="eyebrow">Canal oficial FF Soccer · YouTube</div><h1>TV FF Soccer</h1></div><p class="muted" id="avMsg">Carregando a transmissão…</p></div>';
 };
 function aoVivoCarregar(){
   var el=document.getElementById('aovivo');if(!el)return;
