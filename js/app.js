@@ -163,6 +163,7 @@ function libEstatHTML(){
 function rgameHTML(g,op){var done=jogou(g),d=g.date;  // op.end: mostra o endereço da unidade escrito abaixo do selo (semifinais)
   return '<div class="rgame"><div class="meta"><b>'+(d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' · '+['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][d.getDay()]+(g.time?' · '+g.time:''):'Data a definir')+'</b></div>'+
     '<div class="ln'+(done?'':' nosc')+'"><span class="h"><span class="nm">'+tn(g.h)+'</span>'+badge(g.h,'sm')+'</span><span class="sc">'+(done?g.gh:'')+'</span><span class="x">×</span><span class="sc">'+(done?g.ga:'')+'</span><span class="a">'+badge(g.a,'sm')+'<span class="nm">'+tn(g.a)+'</span></span></div>'+
+    (done&&g.gh===g.ga&&g.pc!=null&&g.pf!=null?'<div class="rpen">Pênaltis: '+tn(g.h)+' <b>'+g.pc+' × '+g.pf+'</b> '+tn(g.a)+'</div>':'')+
     // com endereço cadastrado: passar o mouse mostra o endereço e clicar abre o mapa (04/11/2026, pedido do Deko)
     (g.field?(UNID_END[g.field]?'<a class="rloc temend" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(UNID_END[g.field])+'" target="_blank" rel="noopener" data-end="'+esc(UNID_END[g.field])+'" aria-label="Unidade '+esc(g.field)+': '+esc(UNID_END[g.field])+' (abre o mapa)"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Unidade '+esc(g.field)+'</a>':'<div class="rloc"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Unidade '+esc(g.field)+'</div>'):'')+(op&&op.end&&g.field&&UNID_END[g.field]?'<p class="mmend">'+esc(UNID_END[g.field])+'</p>':'')+
     (g.obs?'<div class="robs '+(g.obsT==='ok'?'ok':'av')+'"><span aria-hidden="true">'+(g.obsT==='ok'?'✅':'⚠️')+'</span><span>'+esc(g.obs)+'</span></div>':'')+
@@ -329,7 +330,9 @@ function libGrupoFim(G){return !!G&&G.games.length>0&&G.games.every(function(g){
 function libVaga(letra,pos){var G=LIB.grupos.filter(function(x){return x.g===letra;})[0],x=G&&G.st[pos-1],jogou=G&&G.games.some(function(g){return g.st==='encerrado';});
   return {lbl:pos+'º do Grupo '+letra,t:libGrupoFim(G)&&x?x.t:null,r:x||null,hoje:!libGrupoFim(G)&&jogou&&x?x.t:null};}
 function libJogoEntre(a,b){if(!a||!b)return null;return (LIB.extras||[]).filter(function(g){return (g.h===a.id&&g.a===b.id)||(g.h===b.id&&g.a===a.id);})[0]||null;}
-function libVencedor(j){if(!j||j.st!=='encerrado'||j.gh==null||j.gh===j.ga)return null;return TM[j.gh>j.ga?j.h:j.a];}
+function libVencedor(j){if(!j||j.st!=='encerrado'||j.gh==null)return null;
+  if(j.gh===j.ga){if(j.pc==null||j.pf==null||j.pc===j.pf)return null;return TM[j.pc>j.pf?j.h:j.a];}  // empate decidido nos pênaltis (19/12/2026, pedido do Deko)
+  return TM[j.gh>j.ga?j.h:j.a];}
 function libMataMata(){
   var sf=[[libVaga('A',1),libVaga('B',2)],[libVaga('B',1),libVaga('A',2)]].map(function(v){return {v:v,j:libJogoEntre(v[0].t,v[1].t)};});
   sf.forEach(function(x){x.w=libVencedor(x.j);

@@ -59,7 +59,9 @@ function crCampanha(T,tid,todos,tim,lib){
   if(!acabou)return txt?txt+' (até agora)':'Fase de grupos';
   // mata-mata: jogos sem grupo do time, em ordem de data (1º = semifinal, 2º = final)
   var mm=todos.filter(function(j){return !j.grupo&&(j.time_casa===tid||j.time_fora===tid);}).sort(function(p,q){return String(p.data_hora||'').localeCompare(String(q.data_hora||''));});
-  var venceu=function(j){if(!fech(j)||j.gols_casa===j.gols_fora)return null;return (j.gols_casa>j.gols_fora)===(j.time_casa===tid);};
+  var venceu=function(j){if(!fech(j))return null;var h=j.gols_casa,a=j.gols_fora;
+    if(h===a){if(j.penaltis_casa==null||j.penaltis_fora==null||j.penaltis_casa===j.penaltis_fora)return null;h=j.penaltis_casa;a=j.penaltis_fora;}  // pênaltis (19/12/2026)
+    return (h>a)===(j.time_casa===tid);};
   // semifinal empatada: passa a melhor campanha na 1ª fase = o 1º colocado do grupo (o Deko confirmou em 16/12/2026)
   var semi=function(j){var r=venceu(j);if(r!==null||!fech(j))return r;return pos===1;};
   if(!mm.length)return pos<=2?txt+' · classificado para a semifinal':txt+' · fase de grupos';
