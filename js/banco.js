@@ -57,7 +57,7 @@ function montarComp(d,temp,pre,tm,pm,fotos){
   // id do atleta no site = <time>-<número da camisa>, como nas rotas #atleta-falcoes-10
   d.elencos.forEach(function(e){var a=at[e.atleta_id];if(e.temporada_id!==tid||!a||!tm[e.time_id]||a.ativo===false)return;
     var pid=e.time_id+'-'+e.numero,k=2;while(pm[pid])pid=e.time_id+'-'+e.numero+'-'+(k++);  // número repetido no time (permitido desde 04/11/2026): o 2º vira <time>-<número>-2
-    var p={id:pid,n:a.nome,num:e.numero,pos:a.posicao||'',team:e.time_id,unit:un[a.unidade_id]||'',g:0,a:0,j:0,mvp:0,min:0,ca:0,cv:0,games:[]};
+    var p={id:pid,n:a.nome,nc:e.nome_camisa||'',num:e.numero,pos:a.posicao||'',team:e.time_id,unit:un[a.unidade_id]||'',g:0,a:0,j:0,mvp:0,min:0,ca:0,cv:0,games:[]};
     sid[a.id]=p.id;ATL_PID[a.id]=p.id;pm[p.id]=p;if(a.foto_url)fotos[p.id]=a.foto_url;c.players.push(p);});
   c.players.sort(function(x,y){return c.teams.indexOf(tm[x.team])-c.teams.indexOf(tm[y.team])||(ORD[x.pos]==null?9:ORD[x.pos])-(ORD[y.pos]==null?9:ORD[y.pos])||x.num-y.num;});
   c.players.forEach(function(p){tm[p.team].roster.push(p);});
@@ -146,7 +146,7 @@ function carregarBanco(pronto){
     sbGet('unidades','select=id,nome,endereco'),
     sbGet('times','select=id,nome,cor,escudo_url,unidade_id,ordem,temporada_id,grupo&order=ordem,nome'),
     sbGet('atletas','select=id,nome,posicao,posicoes,confirmado_proximo,unidade_id,foto_url,ativo&order=id'),
-    sbGet('elencos','select=time_id,atleta_id,numero,temporada_id&order=id'),
+    sbGet('elencos','select=time_id,atleta_id,numero,temporada_id,nome_camisa&order=id'),
     sbGet('jogos','select=id,temporada_id,rodada,ordem,grupo,data_hora,local,time_casa,time_fora,status,gols_casa,gols_fora,penaltis_casa,penaltis_fora,minuto_atual,mvp_atleta_id,sumula_fechada,observacao,observacao_tipo&order=rodada,ordem'),
     sbGet('escalacoes','select=jogo_id,atleta_id&order=jogo_id,atleta_id'),
     sbGet('eventos_jogo','select=jogo_id,minuto,tipo,time_id,atleta_id,atleta2_id,observacao&order=minuto,criado_em,id'),

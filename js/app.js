@@ -148,6 +148,28 @@ function libGrupoHTML(G){
   });
   return '<div class="card" style="padding:20px 20px 16px"><h2 class="blkh">'+(G.g?'Grupo '+esc(G.g):'Times sem grupo')+'</h2>'+h+'</tbody></table></div></div>';
 }
+/* Seleção do torneio (19/12/2026, pedido do Deko): escolhida pela organização. Atletas pelo id do cadastro; x/y = lugar no campinho (%) */
+var LIB_SELECAO={
+  time:[['be1ac1bf-1b17-4c16-878e-2e7adc3ad7c3',50,88,'Goleiro'],['3b0a0a6f-e11c-47db-a649-7110eaebac59',27,66],['f876ff9b-e109-4ba1-97eb-bfe2171b459d',73,66],
+    ['75500773-6cb5-441e-92fa-fb0c291fa664',18,40],['b6d636ae-b0c1-4cda-ab35-8ab19127fe32',50,44],['f0275b68-2cbb-4ae9-b7e0-b782f4ec756a',82,40],['5255703d-6c04-41dc-ba93-c6d7f150baa6',50,16]],
+  mvp:'5255703d-6c04-41dc-ba93-c6d7f150baa6',artilheiro:'10fe502f-78c4-413f-a9a0-69d8a9f9c657',
+  destaques:['3b0a0a6f-e11c-47db-a649-7110eaebac59','75500773-6cb5-441e-92fa-fb0c291fa664'],
+  revelacao:['fc8e7b1f-22ca-4790-959a-f549ccd38794','f0275b68-2cbb-4ae9-b7e0-b782f4ec756a']};
+function libSelecaoHTML(){
+  if(!LIB.teams.length)return libGruposHTML();
+  var S=LIB_SELECAO,pl=function(aid){var pid=ATL_PID[aid];return pid&&PM[pid]?{pid:pid,p:PM[pid]}:null;};
+  var nome=function(x){return esc(x.p.nc||x.p.n);};
+  var campo=S.time.map(function(s){var x=pl(s[0]);if(!x)return '';
+    return '<a class="selp'+(s[3]?' gk':'')+'" href="#atleta-'+x.pid+'" style="left:'+s[1]+'%;top:'+s[2]+'%">'+badge(x.p.team,'')+'<b>'+nome(x)+'</b><small>'+(s[3]?s[3]+' · ':'')+tn(x.p.team)+'</small></a>';}).join('');
+  var item=function(aid,extra){var x=pl(aid);if(!x)return '';
+    return '<a class="selit" href="#atleta-'+x.pid+'">'+badge(x.p.team,'')+'<span><b>'+esc(x.p.n)+'</b><small>'+tn(x.p.team)+' · Nº '+x.p.num+(extra?' · '+extra:'')+'</small></span></a>';};
+  var art=pl(S.artilheiro),gols=art?((LIB.scorers||[]).filter(function(p){return p.id===art.pid;})[0]||{}).g:0;
+  var card=function(ic,t,corpo,cls){return '<div class="card selcard'+(cls?' '+cls:'')+'"><div class="selh"><span aria-hidden="true">'+ic+'</span><h3>'+t+'</h3></div>'+corpo+'</div>';};
+  return '<p class="muted" style="margin:0 0 16px;text-align:center">A seleção da <b>Copa FF Libertadores 2026</b>, escolhida pela organização.</p>'+
+    '<div class="selgrid" style="margin-bottom:40px"><div class="card selcampo-card"><div class="selh"><span aria-hidden="true">⭐</span><h3>Seleção do torneio</h3></div><div class="selcampo"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>'+campo+'</div></div>'+
+    '<div class="selcol">'+card('🏆','MVP da Libertadores',item(S.mvp),'gold')+card('⚽','Artilheiro',item(S.artilheiro,gols?gols+' gols':''))+
+      card('🔥','Destaques',S.destaques.map(function(a){return item(a);}).join(''))+card('🌱','Revelação',S.revelacao.map(function(a){return item(a);}).join(''))+'</div></div>';
+}
 function libEstatHTML(){
   // sem Assistências: a Libertadores não controla assistência (04/11/2026, pedido do Deko)
   var yc=LIB.players.filter(function(p){return p.ca>0;}).sort(function(a,b){return b.ca-a.ca;});
@@ -380,9 +402,9 @@ P['libertadores']=function(tab){
   '<div class="feat" style="margin:8px 0 0;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">'+[['⚽','Times de 10 a 12 atletas'],['👕','Uniforme com personalização do time'],['📸','Fotos gratuitas quando houver cobertura'],['🎥','Final transmitida ao vivo'],['🏆','E muito mais!']].map(function(x){return '<div><span style="font-size:26px">'+x[0]+'</span><b>'+x[1]+'</b></div>';}).join('')+'</div>'+
   // abaixo dos cartões: barra da competição (como a barra de seções de um portal de esporte; 31/10/2026, pedido do Deko)
   '<hr class="libsep" style="margin:40px 0 0"><div class="libbar"><div class="libbar-t"><h2>Campeonato</h2></div>'+
-  '<nav class="ctabs">'+[['regulamento','Regulamento','libertadores-regulamento'],['','Tabela e jogos','libertadores'],['semifinal','Semifinal','libertadores-semifinal'],['final','Final','libertadores-final'],['estatisticas','Estatísticas','libertadores-estatisticas']].map(function(t){return '<a href="#'+t[2]+'" class="'+(t[0]===tab?'on':'')+'">'+t[1]+'</a>';}).join('')+'</nav></div>'+
+  '<nav class="ctabs">'+[['regulamento','Regulamento','libertadores-regulamento'],['','Tabela e jogos','libertadores'],['semifinal','Semifinal','libertadores-semifinal'],['final','Final','libertadores-final'],['estatisticas','Estatísticas','libertadores-estatisticas'],['selecao','Seleção','libertadores-selecao']].map(function(t){return '<a href="#'+t[2]+'" class="'+(t[0]===tab?'on':'')+'">'+t[1]+'</a>';}).join('')+'</nav></div>'+
   (BANCO_ERRO&&tab!=='regulamento'?'<div class="notice" style="margin-bottom:18px">Não foi possível carregar o campeonato agora. Tente de novo em alguns minutos.</div>':'')+
-  (tab==='regulamento'?libRegulamentoHTML():tab==='estatisticas'?libEstatHTML():tab==='semifinal'?libSemiHTML():tab==='final'?libFinalHTML():libGruposHTML())+'</div>';
+  (tab==='regulamento'?libRegulamentoHTML():tab==='estatisticas'?libEstatHTML():tab==='selecao'?libSelecaoHTML():tab==='semifinal'?libSemiHTML():tab==='final'?libFinalHTML():libGruposHTML())+'</div>';
 };
 // formato da disputa (aba Regulamento; chamava Formato até 03/11/2026): três etapas, de grupos até a final
 function libFormatoHTML(){
@@ -578,7 +600,7 @@ function route(){
   // a FF Pro League vai para #a-league quando tiver jogos). Os endereços do Campeonato levam para a FF Pro League.
   if(h==='campeonato'||h.indexOf('campeonato-')===0){page=h='a-league';arg=null;}
   if(h==='libertadores-formato')h='libertadores-regulamento';  // endereço antigo da aba
-  if(/^libertadores-(regulamento|estatisticas|semifinal|final)$/.test(h)){page='libertadores';arg=h.slice(13);}
+  if(/^libertadores-(regulamento|estatisticas|selecao|semifinal|final)$/.test(h)){page='libertadores';arg=h.slice(13);}
   if(/^jogo-(lib-)?\d+-\d+$/.test(h)){page='jogo';arg=h;}
   else if(/^jogos-\d+$/.test(h)){page='jogos';arg=h.split('-')[1];}
   else if(h.indexOf('atleta-')===0){page='atleta';arg=h.slice(7);}

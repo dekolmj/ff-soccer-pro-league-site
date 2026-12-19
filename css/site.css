@@ -1437,3 +1437,30 @@ a.crlin:hover{background:var(--card2)}
 /* Pênaltis embaixo do placar (19/12/2026, pedido do Deko) */
 .rpen{text-align:center;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.04em;font-size:14px;color:var(--mute,#A8A495);margin:-2px 0 6px}.rpen b{color:#F2C14D;font-size:16px}
 .mmrg .rpen{font-size:16px}.mmrg .rpen b{font-size:18px}
+/* Seleção do torneio da Libertadores (19/12/2026, pedido do Deko) */
+.selgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.selcol{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.selh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.selh span{font-size:22px}.selh h3{margin:0}
+.selcampo{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(180deg,#1f4a2a 0 10%,#1b4226 10% 20%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.selcampo i{position:absolute;border:2px solid rgba(255,255,255,.22)}
+.selcampo .l1{left:0;right:0;top:50%;border-width:2px 0 0}
+.selcampo .l2{left:50%;top:50%;width:22%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)}
+.selcampo .l3{left:28%;right:28%;top:-2px;height:13%;border-top:0}
+.selcampo .l4{left:28%;right:28%;bottom:-2px;height:13%;border-bottom:0}
+.selp{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;color:#FAF9F5;text-decoration:none;width:30%}
+.selp .badge{width:52px;height:52px;box-shadow:0 0 0 3px rgba(242,193,77,.85),0 6px 16px rgba(0,0,0,.5);background-color:#0A0A09}
+.selp.gk .badge{box-shadow:0 0 0 3px #FAF9F5,0 6px 16px rgba(0,0,0,.5)}
+.selp b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:.03em;text-transform:uppercase;background:rgba(10,10,9,.82);padding:2px 8px;border-radius:6px;white-space:nowrap}
+.selp small{font-size:11px;color:#E8E4D8;text-shadow:0 1px 3px #000;white-space:nowrap}
+.selcard.gold{border-color:var(--gold,#F2C14D);box-shadow:0 0 30px rgba(242,193,77,.15)}
+.selit{display:flex;align-items:center;gap:12px;padding:8px 0;color:inherit;text-decoration:none}.selit+.selit{border-top:1px solid var(--line2,#2a2924)}
+.selit .badge{width:40px;height:40px;flex:none}.selit b{display:block;line-height:1.2}.selit small{color:var(--mute,#A8A495);font-size:13px}
+@media (max-width:980px){.selgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.selcol{grid-template-columns:minmax(0,1fr)}.selp .badge{width:42px;height:42px}.selp b{font-size:13px;padding:1px 6px}.selp small{display:none}}
+.selp .badge,.selp.gk .badge{box-shadow:none;background-color:transparent;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+.selp .badge:not(.esc){box-shadow:0 0 0 3px rgba(242,193,77,.85)}
+.selp .badge.esc img,.selit .badge.esc img{width:100%;height:100%;object-fit:contain}
+.selp b{position:relative;z-index:1}
+.selp .badge.esc{width:56px;height:56px;overflow:hidden}.selp .badge.esc img{max-width:56px;max-height:56px}
+.selit .badge.esc{width:40px;height:40px;overflow:hidden}.selit .badge.esc img{max-width:40px;max-height:40px}
+@media (max-width:520px){.selp .badge.esc{width:44px;height:44px}.selp .badge.esc img{max-width:44px;max-height:44px}}
