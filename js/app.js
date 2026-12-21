@@ -454,7 +454,7 @@ if(ONDA<4)ME=null;  // área do atleta de demonstração só a partir da onda 4
 var CONF=null,RENEW=false,SEL={},NEXTKIT='M';
 function toast(t){var el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('on');},2600);}
 function login(id){ME=id;try{localStorage.setItem('ffl_user',id);}catch(e){}acct();location.hash='minha-area';}
-function logout(){ME=null;try{localStorage.removeItem('ffl_user');}catch(e){}acct();location.hash='a-league';toast('Você saiu da sua área.');}
+function logout(){ME=null;try{localStorage.removeItem('ffl_user');}catch(e){}acct();location.hash='historico';toast('Você saiu da sua área.');}
 // E-mail de quem está conectado com login real (sessão guardada pelo Supabase neste navegador), ou ''.
 function perfilSalvo(){try{return localStorage.getItem('ffl_perfil')||'';}catch(e){return '';}}
 function sessaoEmail(){try{var ref=(CONFIG.SUPABASE_URL||'').split('//')[1].split('.')[0],v=JSON.parse(localStorage.getItem('sb-'+ref+'-auth-token')||'null');return (v&&v.user&&v.user.email)||'';}catch(e){return '';}}
@@ -584,7 +584,7 @@ window.addEventListener('hashchange',function(){var m=document.getElementById('v
 
 /* ================= ROUTER ================= */
 var app=document.getElementById('app');
-var ALIAS={'':'a-league'};
+var ALIAS={'':'historico'};  // página inicial: Histórico de Campeonatos (21/12/2026, pedido do Deko)
 // Navegação: cada página fica no histórico do navegador (voltar e avançar funcionam) e o "voltar" devolve a página na mesma altura em que estava.
 // Endereços antigos e redirecionamentos trocam o endereço no lugar (replace), para o "voltar" não cair numa página que só redireciona.
 var NAV={k:0,n:0,pos:{},ant:'',atual:''};
@@ -594,8 +594,8 @@ window.addEventListener('scroll',function(){if(NAV.k)NAV.pos[NAV.k]=window.scrol
 window.addEventListener('pagehide',function(){try{sessionStorage.setItem('ffl_rolagem',JSON.stringify(NAV.pos));}catch(e){}});
 function trocaEndereco(h){try{history.replaceState(history.state,'',location.pathname+location.search+'#'+h);}catch(e){}}
 function route(){
-  var orig=(location.hash||'').replace('#',''),h=orig||'a-league',page=h,arg=null;
-  if(h==='classificacao'||h==='hall-da-fama'||h==='campeonato-times')h='campeonato';if(h==='minha-area-fotos'||h==='minha-area-inscricao'||h==='minha-area-campeonatos'||h==='minha-area-perfil')h='minha-area';if(h==='inicio')h='a-league';if(h==='campeonato-atletas')h='atletas';if(h==='campeonato-libertadores')h='libertadores';if(h==='campeonato-libertadores-estatisticas')h='libertadores-estatisticas';page=h;
+  var orig=(location.hash||'').replace('#',''),h=orig||'historico',page=h,arg=null;
+  if(h==='classificacao'||h==='hall-da-fama'||h==='campeonato-times')h='campeonato';if(h==='minha-area-fotos'||h==='minha-area-inscricao'||h==='minha-area-campeonatos'||h==='minha-area-perfil')h='minha-area';if(h==='inicio')h='historico';if(h==='campeonato-atletas')h='atletas';if(h==='campeonato-libertadores')h='libertadores';if(h==='campeonato-libertadores-estatisticas')h='libertadores-estatisticas';page=h;
   // a aba Campeonato saiu em 31/10/2026, a pedido do Deko: cada competição fica na sua página (Libertadores FF em #libertadores;
   // a FF Pro League vai para #a-league quando tiver jogos). Os endereços do Campeonato levam para a FF Pro League.
   if(h==='campeonato'||h.indexOf('campeonato-')===0){page=h='a-league';arg=null;}
@@ -608,8 +608,8 @@ function route(){
   else if(h.indexOf('painel-')===0){page='painel';arg=h.slice(7);}
   else if(h.indexOf('ver-atleta-')===0){page='ver-atleta';arg=h.slice(11);}
   if(h==='sair'){logout();return;}
-  if(!P[page])page=h='a-league';
-  if(ondaDaPagina(page)>ONDA||(page==='pre-inscricao'&&!preOn())){page=h='a-league';arg=null;}
+  if(!P[page])page=h='historico';
+  if(ondaDaPagina(page)>ONDA||(page==='pre-inscricao'&&!preOn())){page=h='historico';arg=null;}
   if(orig&&h!==orig)trocaEndereco(h);
   // guarda a altura da página que está saindo; página nova abre no topo, página do histórico volta para onde estava
   if(NAV.k)NAV.pos[NAV.k]=window.scrollY;
