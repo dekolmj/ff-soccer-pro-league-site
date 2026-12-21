@@ -39,10 +39,12 @@ function hstPlacar(j,camp,tim){
 function hstFoto(a,t,tim){
   var f=a&&a.foto_url?'<span class="hsr-foto" style="background-image:url(\''+esc(a.foto_url)+'\')"></span>':'<span class="hsr-foto vazio">'+esc((a&&a.nome||'?')[0])+'</span>';
   return '<span class="hsr-fw">'+f+(t?'<span class="hsr-fe">'+crBadge(t,tim,'sm')+'</span>':'')+'</span>';}
+// Unidade FF do time entre parênteses, ao lado do nome (21/12/2026, pedido do Deko)
+function hstUn(tid,tim){var t=tim[tid],u=t&&BANCO_RAW&&(BANCO_RAW.unidades||[]).filter(function(x){return x.id===t.unidade_id;})[0];return u?' <span class="hs-un">('+esc(u.nome)+')</span>':'';}
 function hstFinal(tit,cls,camp,vice,tim){
   return '<div class="hsr-fin '+cls+'"><span class="hsr-ft">'+tit+'</span>'+
-    '<div class="hsr-c1">'+crBadge(camp,tim,'')+'<div><span class="hsr-k">Campeão</span><b>'+crNomeTime(camp,tim)+'</b></div></div>'+
-    (vice?'<div class="hsr-c2">'+crBadge(vice,tim,'sm')+'<span><small>Vice-campeão</small>'+crNomeTime(vice,tim)+'</span></div>':'')+'</div>';}
+    '<div class="hsr-c1">'+crBadge(camp,tim,'')+'<div><span class="hsr-k">Campeão</span><b>'+crNomeTime(camp,tim)+hstUn(camp,tim)+'</b></div></div>'+
+    (vice?'<div class="hsr-c2">'+crBadge(vice,tim,'sm')+'<span><small>Vice-campeão</small>'+crNomeTime(vice,tim)+hstUn(vice,tim)+'</span></div>':'')+'</div>';}
 function hstResumo(i){
   var h=HIST[i],D=hstDados(h);if(!D)return '';var tim=D.tim,media=D.jogos?(D.gols/D.jogos).toFixed(1).replace('.',','):'0';
   var nome=function(a){return esc(a.nome.replace(/\s*\(convidado\)/,''));};
@@ -77,7 +79,7 @@ P['historico']=function(){
   var tim={};BANCO_RAW.times.forEach(function(t){tim[t.id]=t;});
   var nos=HIST.map(function(h,i){return '<li class="hst-i'+(i===HST.sel?' on':'')+'"><button type="button" class="hst-b" data-i="'+i+'" aria-pressed="'+(i===HST.sel)+'">'+
     '<span class="hst-q">'+esc(h.periodo)+'</span><span class="hst-p">'+crBadge(h.campeao,tim,'')+'</span>'+
-    '<b>'+esc(h.nome)+'</b><span class="hst-a">'+esc(h.ano)+'</span><small>🏆 '+crNomeTime(h.campeao,tim)+'</small></button></li>';}).join('');
+    '<b>'+esc(h.nome)+'</b><span class="hst-a">'+esc(h.ano)+'</span><small>🏆 '+crNomeTime(h.campeao,tim)+hstUn(h.campeao,tim)+'</small></button></li>';}).join('');
   // depois da próxima, os outros eventos do calendário, como na Minha carreira (21/12/2026, pedido do Deko)
   var depois=(CONFIG.EVENTOS_DEPOIS||[]).map(function(e){return '<li class="hst-i prox"><div class="hst-b"><span class="hst-q">'+esc(e.quando||'')+'</span><span class="hst-p"><span class="badge">+</span></span><b>'+esc(e.nome)+'</b><small>Em breve</small></div></li>';}).join('');
   // a próxima competição fica em destaque, dourada (21/12/2026, pedido do Deko)
