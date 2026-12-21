@@ -49,7 +49,7 @@ function rankingDe(players){
 // Monta uma competição (a temporada mais recente dela). pre = começo do endereço dos jogos ('jogo-' ou 'jogo-lib-').
 function montarComp(d,temp,pre,tm,pm,fotos){
   var c={teams:[],players:[],games:[]};if(!temp)return c;
-  var tid=temp.id,nVar=temp.desafios_var_por_jogo==null?2:temp.desafios_var_por_jogo;
+  var tid=temp.id,nVar=temp.desafios_var_por_jogo==null?2:temp.desafios_var_por_jogo;c.tid=tid;
   var ORD={GOL:0,LAT:1,ZAG:2,VOL:3,MEI:4,ATA:5},un={},at={},sid={};
   d.unidades.forEach(function(u){un[u.id]=u.nome;});
   d.atletas.forEach(function(a){at[a.id]=a;});

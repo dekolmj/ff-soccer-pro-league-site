@@ -54,8 +54,22 @@ function hstResumo(i){
     '<div class="hsr-dest">'+
       (D.art?'<div class="hsr-it">'+hstFoto(D.art.a,D.art.t,tim)+'<span><small>⚽ Artilheiro</small>'+nome(D.art.a)+' · '+D.art.g+' gols</span></div>':'')+
       (D.mvp?'<div class="hsr-it">'+hstFoto(D.mvp.a,D.mvp.t,tim)+'<span><small>⭐ MVP do torneio</small>'+nome(D.mvp.a)+'</span></div>':'')+
-    '</div>'+(h.link?'<a class="btn primary hsr-ver" href="'+h.link+'">Ver tudo da competição ›</a>':'')+'</div>';
+    '</div>'+(hstTemTudo(h)?'<button type="button" class="btn primary hsr-ver" aria-expanded="'+!!HST.aberto+'">'+(HST.aberto?'Fechar a competição ▴':'Ver tudo da competição ▾')+'</button><div class="hs-tudo" id="hsTudo">'+(HST.aberto?hstTudoHTML():'')+'</div>':(h.link?'<a class="btn primary hsr-ver" href="'+h.link+'">Ver tudo da competição ›</a>':''))+'</div>';
 }
+// "Ver tudo da competição" abre o campeonato inteiro logo abaixo, sem sair da página (21/12/2026, pedido do Deko).
+// Usa as mesmas telas da página da Libertadores; por enquanto só para a Libertadores que o site tem carregada (LIB).
+var HST_ABAS=[['','Tabela e jogos'],['semifinal','Semifinal'],['final','Final'],['estatisticas','Estatísticas'],['selecao','Seleção']];
+function hstTemTudo(h){return /libertadores/i.test(h.nome)&&LIB&&LIB.tid===h.temporada&&LIB.teams.length>0;}
+function hstTudoHTML(){var a=HST.aba||'';
+  var corpo=a==='semifinal'?libSemiHTML():a==='final'?libFinalHTML():a==='estatisticas'?libEstatHTML():a==='selecao'?libSelecaoHTML():libGruposHTML();
+  return '<nav class="hs-abas" role="tablist">'+HST_ABAS.map(function(x){return '<button type="button" role="tab" class="hs-aba'+(x[0]===a?' on':'')+'" data-aba="'+x[0]+'" aria-selected="'+(x[0]===a)+'">'+x[1]+'</button>';}).join('')+'</nav>'+
+    '<div class="hs-corpo">'+corpo+'</div>';}
+document.addEventListener('click',function(e){
+  var v=e.target.closest('button.hsr-ver');
+  if(v){HST.aberto=!HST.aberto;v.setAttribute('aria-expanded',HST.aberto);v.textContent=HST.aberto?'Fechar a competição ▴':'Ver tudo da competição ▾';
+    var t=document.getElementById('hsTudo');if(t){t.innerHTML=HST.aberto?hstTudoHTML():'';if(HST.aberto){t.classList.remove('hs-in');void t.offsetWidth;t.classList.add('hs-in');setTimeout(function(){t.scrollIntoView({behavior:'smooth',block:'start'});},60);}}return;}
+  var b=e.target.closest('button.hs-aba');if(!b)return;HST.aba=b.getAttribute('data-aba');
+  var t2=document.getElementById('hsTudo');if(t2)t2.innerHTML=hstTudoHTML();});
 P['historico']=function(){
   if(typeof BANCO_RAW!=='object'||!BANCO_RAW)return '<div class="wrap"><div class="phead"><h1>Histórico de Competições</h1></div><p class="muted">Carregando…</p></div>';
   if(HST.sel==null||!HIST[HST.sel])HST.sel=HIST.length-1;
