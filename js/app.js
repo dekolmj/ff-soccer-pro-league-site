@@ -722,20 +722,36 @@ function patroMostra(ls){
   if(!ls.length){el.hidden=true;el.innerHTML='';return;}
   var item=function(p){var dentro=p.logo_url?'<img src="'+esc(ESC_CORTE[p.logo_url+'#l']||p.logo_url)+'" data-esc="'+esc(p.logo_url+'#l')+'" alt="'+esc(p.nome)+'">':'<span class="pnome">'+esc(p.nome)+'</span>';
     if(p.logo_url)escCortar(p.logo_url,true);
-    return p.link?'<a class="pitem" href="'+esc(p.link)+'"'+(p.id?' data-pid="'+esc(p.id)+'"':'')+' target="_blank" rel="noopener sponsored" title="'+esc(p.nome)+'">'+dentro+'</a>':'<span class="pitem" title="'+esc(p.nome)+'">'+dentro+'</span>';};
+    var vid=p.id?' data-vid="'+esc(p.id)+'"':'';
+    return p.link?'<a class="pitem" href="'+esc(p.link)+'"'+(p.id?' data-pid="'+esc(p.id)+'"':'')+vid+' target="_blank" rel="noopener sponsored" title="'+esc(p.nome)+'">'+dentro+'</a>':'<span class="pitem"'+vid+' title="'+esc(p.nome)+'">'+dentro+'</span>';};
   PATRO_LS=ls;var tit='<div class="wrap"><div class="lbl">Patrocinadores</div></div>';
   // 1 patrocinador só: fica parado e centralizado; 2 ou mais: a faixa roda sempre, em loop (pedido do Deko, 04/11/2026)
   el.innerHTML=tit+'<div class="ptrilho parado"><div class="pgrupo">'+ls.map(item).join('')+'</div></div>';el.hidden=false;
-  var tr=el.querySelector('.ptrilho'),g=el.querySelector('.pgrupo');if(ls.length<2){ls.forEach(function(p){if(p.logo_url)patroFundo(p.logo_url+'#l');});g.querySelectorAll('img').forEach(function(im){im.addEventListener('load',function(){if(tr.isConnected&&tr.classList.contains('parado')&&g.scrollWidth>tr.clientWidth)patroMostra(ls);});});return;}
+  var tr=el.querySelector('.ptrilho'),g=el.querySelector('.pgrupo');if(ls.length<2){patroVistas(el);ls.forEach(function(p){if(p.logo_url)patroFundo(p.logo_url+'#l');});g.querySelectorAll('img').forEach(function(im){im.addEventListener('load',function(){if(tr.isConnected&&tr.classList.contains('parado')&&g.scrollWidth>tr.clientWidth)patroMostra(ls);});});return;}
   var bloco=[];while(bloco.length<10)bloco=bloco.concat(ls);  // repete até encher a faixa
   var meio=bloco.map(item).join('');
   el.innerHTML=tit+'<div class="ptrilho"><div class="pfita" style="animation-duration:'+(bloco.length*3.2)+'s"><div class="pgrupo">'+meio+'</div><div class="pgrupo" aria-hidden="true">'+meio+'</div></div></div>';
   el.querySelectorAll('.pgrupo[aria-hidden] a').forEach(function(a){a.tabIndex=-1;});
-  ls.forEach(function(p){if(p.logo_url)patroFundo(p.logo_url+'#l');});}
+  ls.forEach(function(p){if(p.logo_url)patroFundo(p.logo_url+'#l');});patroVistas(el);}
 // cliques nos patrocinadores (09/11/2026, pedido do Deko): cada clique anota só qual patrocinador e quando (registrar_clique_patro)
 function patroClique(ev){if(ev.type==='auxclick'&&ev.button!==1)return;var a=ev.target.closest&&ev.target.closest('a.pitem[data-pid]');if(!a||!CONFIG.SUPABASE_URL||!window.fetch)return;
   try{fetch(CONFIG.SUPABASE_URL+'/rest/v1/rpc/registrar_clique_patro',{method:'POST',keepalive:true,headers:{apikey:CONFIG.SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({patrocinador:a.getAttribute('data-pid')})}).catch(function(){});}catch(e){}}
 (function(){var pt=document.getElementById('patro');if(pt){pt.addEventListener('click',patroClique);pt.addEventListener('auxclick',patroClique);}})();
+/* visualizações dos patrocinadores (21/12/2026, pedido do Deko): conta quando o logo aparece na tela (pelo menos 60% dele, com a aba
+   do navegador à vista), no máximo 1 vez por patrocinador a cada visita (sessionStorage ffl_pvistos); anota só qual patrocinador e quando */
+var PV={obs:null,fila:[],t:null};
+function patroVistos(){try{return JSON.parse(sessionStorage.getItem('ffl_pvistos')||'[]');}catch(e){return [];}}
+function patroVistas(el){
+  if(PV.obs){PV.obs.disconnect();PV.obs=null;}
+  if(!window.IntersectionObserver||!CONFIG.SUPABASE_URL||!window.fetch)return;
+  // só conta se o logo ficar 1 segundo na tela e a página já estiver desenhada (enquanto o site carrega, a faixa aparece lá em cima por um instante)
+  PV.obs=new IntersectionObserver(function(es){es.forEach(function(e){var x=e.target;clearTimeout(x._pvT);if(!e.isIntersecting)return;
+    x._pvT=setTimeout(function(){var app=document.getElementById('app');if(!x.isConnected||document.visibilityState!=='visible'||!app||!app.children.length)return;
+      var id=x.getAttribute('data-vid');if(patroVistos().indexOf(id)>=0||PV.fila.indexOf(id)>=0)return;PV.fila.push(id);clearTimeout(PV.t);PV.t=setTimeout(patroVistasEnvia,1500);},1000);});},{threshold:0.6});
+  el.querySelectorAll('.pitem[data-vid]').forEach(function(x){PV.obs.observe(x);});}
+function patroVistasEnvia(){var ids=PV.fila.splice(0);if(!ids.length)return;
+  try{sessionStorage.setItem('ffl_pvistos',JSON.stringify(patroVistos().concat(ids)));}catch(e){}
+  try{fetch(CONFIG.SUPABASE_URL+'/rest/v1/rpc/registrar_vistas_patro',{method:'POST',keepalive:true,headers:{apikey:CONFIG.SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({patrocinadores:ids})}).catch(function(){});}catch(e){}}
 var PATRO_LS=null,PATRO_T=null,PATRO_W=window.innerWidth;
 window.addEventListener('resize',function(){if(!PATRO_LS||window.innerWidth===PATRO_W)return;PATRO_W=window.innerWidth;clearTimeout(PATRO_T);PATRO_T=setTimeout(function(){patroMostra(PATRO_LS);},300);});
 function patroCarregar(){
