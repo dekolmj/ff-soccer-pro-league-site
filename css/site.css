@@ -1527,3 +1527,10 @@ a.crlin:hover{background:var(--card2)}
 .hst-i.prox+.hst-i.prox::before{border-top:3px dashed rgba(168,164,149,.5)}
 @media (max-width:600px){.hst-i.prox+.hst-i.prox::before{border-top:0}}
 @media (max-width:600px){.hst-i.prox::before{height:auto}.hst-i.prox:last-child::before{height:38px}}
+/* próxima competição em destaque no Histórico (21/12/2026, pedido do Deko) */
+.hst-i.hnext::before{border-top-color:rgba(242,193,77,.75)!important}
+.hst-i.hnext .hst-p{border:3px dashed #F2C14D;box-shadow:0 0 0 5px rgba(242,193,77,.1),0 0 20px rgba(242,193,77,.25)}
+.hst-i.hnext .hst-p .badge{color:#F2C14D;font-size:26px;background:none}
+.hst-i.hnext .hst-q{color:#F2C14D}.hst-i.hnext .hst-b b{color:#FAF9F5}
+.hst-nx{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:#F2C14D}
+@media (max-width:600px){.hst-i.hnext::before{border-left-color:rgba(242,193,77,.75)!important}.hst-nx{grid-area:s}}
