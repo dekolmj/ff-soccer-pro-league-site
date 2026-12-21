@@ -45,12 +45,11 @@ function hstResumo(i){
       (h.vice?'<div class="hsr-it">'+crBadge(h.vice,tim,'sm')+'<span><small>Vice-campeão</small>'+crNomeTime(h.vice,tim)+'</span></div>':'')+
       (h.prata?'<div class="hsr-it">'+crBadge(h.prata,tim,'sm')+'<span><small>🥈 Campeão da Final Prata</small>'+crNomeTime(h.prata,tim)+(D.fPrata?' · '+hstPlacar(D.fPrata,h.prata,tim):'')+'</span></div>':'')+
     '</div></div>'+
-    '<div class="hsr-nums">'+[[D.times,'Times'],[D.jogos,'Jogos'],[D.gols,'Gols'],[media,'Gols por jogo'],[D.ca,'Amarelos'],[D.cv,'Vermelhos']]
+    '<div class="hsr-nums">'+[[D.times,'Times'],[D.atletas,'Atletas em campo'],[D.jogos,'Jogos'],[D.gols,'Gols'],[media,'Gols por jogo'],[D.ca,'Amarelos'],[D.cv,'Vermelhos']]
       .map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('')+'</div>'+
     '<div class="hsr-dest">'+
       (D.art?'<div class="hsr-it">'+(D.art.t?crBadge(D.art.t,tim,'sm'):'')+'<span><small>⚽ Artilheiro</small>'+nome(D.art.a)+' · '+D.art.g+' gols</span></div>':'')+
       (D.mvp?'<div class="hsr-it">'+(D.mvp.t?crBadge(D.mvp.t,tim,'sm'):'')+'<span><small>⭐ MVP do torneio</small>'+nome(D.mvp.a)+'</span></div>':'')+
-      '<div class="hsr-it"><span class="hsr-ic">👥</span><span><small>Atletas em campo</small>'+D.atletas+'</span></div>'+
     '</div>'+(h.link?'<a class="btn primary hsr-ver" href="'+h.link+'">Ver tudo da competição ›</a>':'')+'</div>';
 }
 P['historico']=function(){
