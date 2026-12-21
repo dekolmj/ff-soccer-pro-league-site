@@ -157,6 +157,7 @@ function carreiraHTML(aid,op){  // op.area: dentro da área do atleta (a foto e 
       '<span>'+c.n.j+'</span><span>'+c.n.g+'</span>'+(t.pro?'<span>'+(c.lib?'–':c.n.a)+'</span>':'')+'<span>'+c.n.mvp+'</span></div>';}).join('')+'</div></div>';
   var esq='<div class="crcol">'+
     '<div class="card"><h3 class="crh">Na FF Soccer</h3>'+crNums(t,t.pro,false)+'</div>'+
+    crPremios(C,aid)+
     '<div class="card"><h3 class="crh">Posição</h3><div class="crposw">'+crCampo(C.posicoes)+'<div class="crposl">'+(C.posicoes.length?C.posicoes.map(function(p,i){return '<div><span class="lbl">'+(i===0?'Principal':i+1+'ª opção')+'</span><b>'+esc(POSN[p]||p)+'</b></div>';}).join(''):'<p class="muted" style="margin:0">Posição ainda não informada.</p>')+'</div></div></div></div>';
   var dir='<div class="card crmain"><nav class="crabas" role="tablist">'+[['partidas','Partidas'],['temporada','Temporada'],['carreira','Carreira']].map(function(x,i){
       return '<button type="button" role="tab" data-ab="'+x[0]+'" aria-selected="'+(i===0)+'"'+(i===0?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</nav>'+
@@ -191,4 +192,28 @@ function crLinhaTempo(C){
     '<li class="crtl-i prox"><span class="crtl-q">'+esc(CONFIG.PROXIMO_EVENTO?CONFIG.PROXIMO_EVENTO.quando:'Em breve')+'</span><span class="crtl-p"><span class="badge">+</span></span><div class="crtl-t"><b>'+esc(CONFIG.PROXIMO_EVENTO?CONFIG.PROXIMO_EVENTO.nome:'Próxima competição')+'</b><span>A história continua</span></div></li>')+
     // mais 2 bolinhas com os eventos seguintes do calendário (10/12/2026, pedido do Deko)
     (CONFIG.EVENTOS_DEPOIS||[]).map(function(e){return '<li class="crtl-i prox fut"><span class="crtl-q">'+esc(e.quando||'')+'</span><span class="crtl-p"><span class="badge">+</span></span><div class="crtl-t"><b>'+esc(e.nome)+'</b><span>Em breve</span></div></li>';}).join('')+'</ol></div>';
+}
+
+// Premiações individuais (21/12/2026, pedido do Deko): artilheiro e MVP do campeonato, seleção do torneio, destaque, revelação
+// e os MVPs de partida. Artilheiro só conta em competição encerrada (empate no topo: todos os empatados são artilheiros).
+function crPremios(C,aid){
+  var d=typeof BANCO_RAW==='object'?BANCO_RAW:null,tim=C.tim,it=[];
+  var fech=function(j){return j.sumula_fechada&&j.gols_casa!=null&&j.gols_fora!=null;};
+  var H=typeof HIST==='object'?HIST:[],S=typeof LIB_SELECAO==='object'?LIB_SELECAO:null,libT=typeof LIB==='object'&&LIB?LIB.tid:null;
+  var add=function(ic,tit,c,extra,ouro){it.push('<div class="crpr-i'+(ouro?' ouro':'')+'"><span class="crpr-ic">'+ic+'</span><div><b>'+tit+'</b><small>'+esc(c.nome)+(extra?' · '+extra:'')+'</small></div></div>');};
+  C.comps.forEach(function(c){
+    if(d&&!c.andamento){var ids={};d.jogos.forEach(function(j){if(j.temporada_id===c.id&&fech(j))ids[j.id]=1;});
+      var art={};d.eventos_jogo.forEach(function(e){if(e.tipo==='gol'&&ids[e.jogo_id])art[e.atleta_id]=(art[e.atleta_id]||0)+1;});
+      var max=Math.max.apply(null,[0].concat(Object.keys(art).map(function(k){return art[k];})));
+      if(max>0&&art[aid]===max)add('⚽','Artilheiro',c,max+' gols',true);}
+    H.forEach(function(h){if(h.temporada===c.id&&h.mvp===aid)add('🏅','MVP do campeonato',c,'',true);});
+    if(S&&libT===c.id){
+      if(S.time.some(function(x){return x[0]===aid;}))add('🌟','Seleção do torneio',c,'');
+      if((S.destaques||[]).indexOf(aid)>=0)add('🔥','Destaque',c,'');
+      if((S.revelacao||[]).indexOf(aid)>=0)add('🌱','Revelação',c,'');}
+  });
+  var mv=[];C.comps.forEach(function(c){c.jogos.forEach(function(g){if(g.mvp)mv.push(g);});});
+  var mvp=mv.length?'<div class="crpr-i"><span class="crpr-ic">⭐</span><div><b>MVP da partida · '+mv.length+(mv.length===1?' vez':' vezes')+'</b><small>'+
+    mv.slice().reverse().map(function(g){return 'x '+crNomeTime(g.op,tim)+(g.date?' ('+crData(g.date).slice(0,5)+')':'');}).join(' · ')+'</small></div></div>':'';
+  return '<div class="card"><h3 class="crh">Premiações individuais</h3>'+(it.length||mvp?'<div class="crpr">'+it.join('')+mvp+'</div>':'<p class="muted" style="margin:0;text-align:center">Nenhuma premiação ainda.</p>')+'</div>';
 }

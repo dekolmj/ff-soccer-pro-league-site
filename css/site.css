@@ -1570,3 +1570,10 @@ a.crlin:hover{background:var(--card2)}
 .hs-un{font-family:'Barlow',sans-serif;font-weight:500;text-transform:none;letter-spacing:0;color:var(--mute,#A8A495);font-size:.62em;white-space:nowrap}
 .hsr-c2 .hs-un,.hst-b small .hs-un{font-size:1em}
 .hsr-c1 .hs-un{font-size:.55em}
+.crpr{display:grid;gap:8px}
+.crpr-i{display:flex;gap:12px;align-items:center;background:#211f19;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.crpr-i.ouro{border-color:rgba(242,193,77,.55);background:linear-gradient(90deg,rgba(242,193,77,.14),#211f19 70%)}
+.crpr-ic{font-size:24px;line-height:1;flex:none;width:30px;text-align:center}
+.crpr-i b{display:block;font-family:var(--cond);font-weight:700;font-size:16px;letter-spacing:.03em;text-transform:uppercase}
+.crpr-i.ouro b{color:var(--gold)}
+.crpr-i small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
