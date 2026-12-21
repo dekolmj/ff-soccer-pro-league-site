@@ -142,11 +142,11 @@ function libGrupoHTML(G){
   G.st.forEach(function(x,i){
     var d=antes[x.t.id]==null?0:antes[x.t.id]-i,mv=d>0?'<span class="up">▲</span> '+d:d<0?'<span class="dn">▼</span> '+(-d):'<span>■</span> 0';
     var vals=[x.pts,x.j,x.v,x.e,x.d,x.gp,x.gc,(x.sg>0?'+':'')+x.sg,x.j?Math.round(x.pts/(x.j*3)*100):0];
-    h+='<tr class="'+(G.g&&i<2?'q':'')+'"><td class="pos">'+(i+1)+'</td><td class="team"><a href="#time-'+x.t.id+'">'+badge(x.t.id,'sm')+'<span>'+tnU(x.t.id)+'</span></a></td><td class="mv">'+mv+'</td>'+
+    h+='<tr class="'+((G.nq!=null?i<G.nq:G.g&&i<2)?'q':'')+'"><td class="pos">'+(i+1)+'</td><td class="team"><a href="#time-'+x.t.id+'">'+badge(x.t.id,'sm')+'<span>'+tnU(x.t.id)+'</span></a></td><td class="mv">'+mv+'</td>'+
     vals.map(function(v,k){return '<td class="'+(k===0?'pts':(k%2?'c-odd':''))+'">'+v+'</td>';}).join('')+
     '<td><span class="dots">'+x.f.slice(-5).map(function(f){return '<i class="'+f+'" title="'+({V:'Vitória',E:'Empate',D:'Derrota'})[f]+'"></i>';}).join('')+'</span></td></tr>';
   });
-  return '<div class="card" style="padding:20px 20px 16px"><h2 class="blkh">'+(G.g?'Grupo '+esc(G.g):'Times sem grupo')+'</h2>'+h+'</tbody></table></div></div>';
+  return '<div class="card" style="padding:20px 20px 16px"><h2 class="blkh">'+(G.titulo||(G.g?'Grupo '+esc(G.g):'Times sem grupo'))+'</h2>'+h+'</tbody></table></div></div>';
 }
 /* Seleção do torneio (19/12/2026, pedido do Deko): escolhida pela organização. Atletas pelo id do cadastro; x/y = lugar no campinho (%) */
 var LIB_SELECAO={
@@ -198,7 +198,7 @@ function libJogosBox(G){
     G.games.filter(function(g){return g.r===r;}).sort(function(a,b){return a.i-b.i;}).map(rgameHTML).join('');
 }
 document.addEventListener('click',function(e){var b=e.target.closest('button.lnav');if(!b||b.disabled)return;
-  var G=LIB.grupos.filter(function(x){return x.g===b.dataset.g;})[0];if(!G)return;
+  var G=b.dataset.g==='PRO'?proGrupo():LIB.grupos.filter(function(x){return x.g===b.dataset.g;})[0];if(!G)return;
   var k=G.rodadas.indexOf(LR[G.g])+(+b.dataset.d);if(k<0||k>=G.rodadas.length)return;LR[G.g]=G.rodadas[k];
   document.getElementById('lbox-'+(G.g||'x')).innerHTML=libJogosBox(G);});
 function libGruposHTML(){
@@ -210,6 +210,26 @@ function libGruposHTML(){
   '<div class="legend" style="margin-bottom:40px"><span><i style="width:10px;height:10px;background:var(--gold);border-radius:2px;display:inline-block"></i>Próxima fase</span><span><span class="dots"><i class="V"></i></span>Vitória</span><span><span class="dots"><i class="E"></i></span>Empate</span><span><span class="dots"><i class="D"></i></span>Derrota</span></div>';
 }
 
+/* FF Pro League: acompanhar o campeonato na página #a-league (21/12/2026, pedido do Deko), nos moldes da Libertadores FF:
+   um grupo só, todos contra todos. Tabela à esquerda e os jogos da rodada à direita (setas de rodada); aba Estatísticas com assistências. */
+function proGrupo(){return {g:'PRO',titulo:'Tabela',nq:0,teams:TEAMS,games:GAMES,st:ST,rodadas:RLIST};}
+function proTabelaHTML(){
+  if(!TEAMS.length)return '<div class="card" style="margin-bottom:40px"><p class="muted" style="margin:0">Nenhum time cadastrado ainda. A tabela e os jogos aparecem aqui assim que a equipe FF cadastrar no painel.</p></div>';
+  var G=proGrupo();
+  return '<div class="clsgrid" style="align-items:stretch">'+libGrupoHTML(G)+'<div class="card" style="padding:20px"><h2 class="blkh">Jogos</h2><div id="lbox-PRO">'+libJogosBox(G)+'</div></div></div>'+
+  '<div class="legend" style="margin-bottom:40px"><span><span class="dots"><i class="V"></i></span>Vitória</span><span><span class="dots"><i class="E"></i></span>Empate</span><span><span class="dots"><i class="D"></i></span>Derrota</span></div>';
+}
+function proEstatHTML(){
+  var yc=PLAYERS.filter(function(p){return p.ca>0;}).sort(function(a,b){return b.ca-a.ca;});
+  return '<div class="grid4" style="margin-bottom:40px"><div class="card"><h3>Artilharia</h3>'+scorersHTML(SCORERS,10)+'</div><div class="card"><h3>Assistências</h3>'+scorersHTML(PLAYERS.filter(function(p){return p.a>0;}).sort(function(a,b){return b.a-a.a||b.g-a.g;}),10,'a')+'</div>'+
+    '<div class="card"><h3>Cartões amarelos</h3>'+scorersHTML(yc,10,'ca')+'</div><div class="card"><h3>MVPs</h3>'+scorersHTML(MVPS,10,'mvp')+'</div></div>';
+}
+function proCampHTML(tab){
+  return '<hr class="libsep" style="margin:40px 0 0"><div class="libbar"><div class="libbar-t"><h2>Campeonato</h2></div>'+
+  '<nav class="ctabs">'+[['','Tabela e jogos','a-league'],['estatisticas','Estatísticas','a-league-estatisticas']].map(function(t){return '<a href="#'+t[2]+'" class="'+(t[0]===(tab||'')?'on':'')+'">'+t[1]+'</a>';}).join('')+'</nav></div>'+
+  (BANCO_ERRO?'<div class="notice" style="margin-bottom:18px">Não foi possível carregar o campeonato agora. Tente de novo em alguns minutos.</div>':'')+
+  (tab==='estatisticas'?proEstatHTML():proTabelaHTML());
+}
 function camp(tab,body){
   var tabs=[['tabela','Tabela e jogos','campeonato'],['estatisticas','Estatísticas','campeonato-estatisticas']];
   // Desde 27/10/2026 o Campeonato é só da FF Pro League; a Libertadores FF tem tudo na página dela (#libertadores)
@@ -413,7 +433,7 @@ function libFormatoHTML(){
      ['Semifinais',['Cruzadas: 1º A × 2º B e 1º B × 2º A.']],
      ['Finais',['Final Ouro: vencedores das semifinais.','Final Prata: perdedores das semifinais.']]].map(function(x,i){return '<li><span class="fn">'+(i+1)+'</span><div><b>'+x[0]+'</b>'+x[1].map(function(t){return '<p>'+t+'</p>';}).join('')+'</div></li>';}).join('')+'</ol></div>';
 }
-P['a-league']=function(){
+P['a-league']=function(tab){
   return '<div class="wrap"><div class="phead"><div class="eyebrow">Uma nova era começa agora</div><h1>A Pro League</h1><p class="lead">Mais do que um campeonato, a FF Soccer Pro League é uma experiência de temporada. Você vive cada momento: time fixo, uniforme personalizado, jogos transmitidos ao vivo, seus números registrados rodada a rodada e, claro, VAR.</p></div>'+
   '<div class="feat"><div><span class="big">11×11</span><b>Futebol de campo</b><p>Cerca de 20 atletas por equipe.</p></div><div><span class="big">Turno único</span><b>Todos contra todos</b><p>Sem contar as fases finais.</p></div><div><span class="big">6 meses</span><b>Temporada completa</b><p>Do primeiro jogo até as finais.</p></div></div>'+
   '<section class="blk" style="margin-top:40px"><div class="grid2"><div style="display:grid;gap:14px;align-content:start"><h2>O que está incluído</h2><div class="feat">'+
@@ -422,7 +442,7 @@ P['a-league']=function(){
   '<h2 style="margin-top:14px">Calendário</h2><div class="card agenda"><div class="between"><span>1ª Temporada</span><span>Janeiro a junho</span></div><div class="between"><span>Copa FF</span><span>Julho</span></div><div class="between"><span>2ª Temporada</span><span>Agosto a dezembro</span></div></div></div></div></section>'+
   '<section class="blk"><h2 style="margin-bottom:10px">Perguntas frequentes</h2>'+
   [['Como funciona o VAR?','Cada equipe tem até dois pedidos de desafio por partida, para lances definidos pela organização: pênaltis, impedimentos e agressões ou situações disciplinares específicas.'],['A pré-inscrição garante minha vaga?','Não. A pré-inscrição passa por uma análise da FF, que considera o histórico de pontualidade nos pagamentos e o histórico comportamental nas unidades e competições FF.'],['Quem joga a 1ª Temporada tem prioridade?','Sim. Os participantes da 1ª Temporada têm prioridade para continuar na 2ª. Novas vagas só abrem se sobrarem.'],['As fotos são pagas?','Não. Sempre que houver cobertura fotográfica, as fotos são disponibilizadas gratuitamente aos participantes.']].filter(function(x){return preOn()||!/pré-inscrição/i.test(x[0]);}).map(function(x){return '<details><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>';}).join('')+
-  '<div class="notice" style="margin-top:24px"><b>Pré-lançamento.</b> Datas, horários, locais, formato de disputa e número de partidas podem ter ajustes pontuais até a divulgação do regulamento oficial.</div></section></div>';
+  '<div class="notice" style="margin-top:24px"><b>Pré-lançamento.</b> Datas, horários, locais, formato de disputa e número de partidas podem ter ajustes pontuais até a divulgação do regulamento oficial.</div></section>'+proCampHTML(tab)+'</div>';
 };
 
 P['pre-inscricao']=function(){
@@ -598,7 +618,9 @@ function route(){
   if(h==='classificacao'||h==='hall-da-fama'||h==='campeonato-times')h='campeonato';if(h==='minha-area-fotos'||h==='minha-area-inscricao'||h==='minha-area-campeonatos'||h==='minha-area-perfil')h='minha-area';if(h==='inicio')h='historico';if(h==='campeonato-atletas')h='atletas';if(h==='campeonato-libertadores')h='libertadores';if(h==='campeonato-libertadores-estatisticas')h='libertadores-estatisticas';page=h;
   // a aba Campeonato saiu em 31/10/2026, a pedido do Deko: cada competição fica na sua página (Libertadores FF em #libertadores;
   // a FF Pro League vai para #a-league quando tiver jogos). Os endereços do Campeonato levam para a FF Pro League.
+  if(h==='campeonato-estatisticas')h='a-league-estatisticas';
   if(h==='campeonato'||h.indexOf('campeonato-')===0){page=h='a-league';arg=null;}
+  if(h==='a-league-estatisticas'){page='a-league';arg='estatisticas';}
   if(h==='libertadores-formato')h='libertadores-regulamento';  // endereço antigo da aba
   if(/^libertadores-(regulamento|estatisticas|selecao|semifinal|final)$/.test(h)){page='libertadores';arg=h.slice(13);}
   if(/^jogo-(lib-)?\d+-\d+$/.test(h)){page='jogo';arg=h;}
@@ -615,12 +637,12 @@ function route(){
   if(NAV.k)NAV.pos[NAV.k]=window.scrollY;
   var st=history.state;
   // troca de aba dentro da mesma página (ex.: Libertadores → Estatísticas): a página fica na mesma altura, sem voltar ao topo
-  var mesmaPag=page==='libertadores'&&NAV.pag===page&&!(st&&st.k),tb0=mesmaPag&&document.querySelector('#app .ctabs'),tbTela=tb0?tb0.getBoundingClientRect().top:null;NAV.pag=page;
+  var mesmaPag=(page==='libertadores'||page==='a-league')&&NAV.pag===page&&!(st&&st.k),tb0=mesmaPag&&document.querySelector('#app .ctabs'),tbTela=tb0?tb0.getBoundingClientRect().top:null;NAV.pag=page;
   if(st&&st.k){NAV.k=st.k;}else{NAV.k=Date.now()+'-'+(++NAV.n);try{history.replaceState({k:NAV.k},'',location.href);}catch(e){}}
   NAV.ant=NAV.atual;NAV.atual='#'+h;var pt=document.getElementById('patro');if(pt)pt.classList.toggle('fora',page==='painel');
   app.style.minHeight=mesmaPag?app.offsetHeight+'px':'';app.innerHTML=P[page](arg);  // segura a altura enquanto troca de aba, para o navegador não puxar a página para cima
   // abas da Libertadores: a barra de abas fica no mesmo lugar da tela (e a página tem altura para isso, mesmo com uma aba curta)
-  var tb1=page==='libertadores'&&document.querySelector('#app .ctabs');
+  var tb1=(page==='libertadores'||page==='a-league')&&document.querySelector('#app .ctabs');
   if(tb1){var tbAbs=tb1.getBoundingClientRect().top+window.scrollY;app.style.minHeight=Math.round(tbAbs+window.innerHeight)+'px';if(tbTela!=null)NAV.pos[NAV.k]=Math.max(0,Math.round(tbAbs-tbTela));}
   var navKey={jogos:'a-league',jogo:'a-league',atletas:'a-league',atleta:'a-league',time:'a-league'}[page]||page;
   var tLib=page==='time'?TM[arg]:page==='atleta'&&PM[arg]?TM[PM[arg].team]:null;
