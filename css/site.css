@@ -1553,3 +1553,17 @@ a.crlin:hover{background:var(--card2)}
 .hs-aba.on{background:#0A0A09;color:#F2C14D}.hs-aba:focus-visible{outline:2px solid #0A0A09}
 .hs-corpo{min-width:0}
 @media (max-width:600px){.hs-abas{flex-wrap:nowrap;overflow-x:auto}.hs-aba{white-space:nowrap;font-size:13px;padding:8px 11px}}
+/* Histórico: Final Ouro e Final Prata com campeão e vice (21/12/2026, pedido do Deko) */
+.hsr-fins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.hsr-fin{border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.hsr-fin.ouro{background:linear-gradient(135deg,rgba(242,193,77,.16),rgba(242,193,77,.03));border:1px solid rgba(242,193,77,.5)}
+.hsr-fin.prata{background:linear-gradient(135deg,rgba(205,210,216,.12),rgba(205,210,216,.02));border:1px solid rgba(205,210,216,.45)}
+.hsr-ft{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:14px;color:#F2C14D}
+.hsr-fin.prata .hsr-ft,.hsr-fin.prata .hsr-k{color:#DDE1E6}
+.hsr-c1{display:flex;align-items:center;gap:16px}
+.hsr-c1 .badge{width:72px;height:72px;flex:none}.hsr-c1 .badge.esc img{max-width:72px;max-height:72px}
+.hsr-c1 b{display:block;font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:30px;line-height:1;margin-top:4px}
+.hsr-c2{display:flex;align-items:center;gap:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+.hsr-c2 .badge{width:34px;height:34px;flex:none}.hsr-c2 .badge.esc img{max-width:34px;max-height:34px}
+.hsr-c2 small{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:12px;color:var(--mute,#A8A495)}
+@media (max-width:820px){.hsr-fins{grid-template-columns:minmax(0,1fr)}.hsr-c1 b{font-size:26px}}

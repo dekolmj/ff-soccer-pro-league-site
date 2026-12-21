@@ -39,16 +39,16 @@ function hstPlacar(j,camp,tim){
 function hstFoto(a,t,tim){
   var f=a&&a.foto_url?'<span class="hsr-foto" style="background-image:url(\''+esc(a.foto_url)+'\')"></span>':'<span class="hsr-foto vazio">'+esc((a&&a.nome||'?')[0])+'</span>';
   return '<span class="hsr-fw">'+f+(t?'<span class="hsr-fe">'+crBadge(t,tim,'sm')+'</span>':'')+'</span>';}
+function hstFinal(tit,cls,camp,vice,tim){
+  return '<div class="hsr-fin '+cls+'"><span class="hsr-ft">'+tit+'</span>'+
+    '<div class="hsr-c1">'+crBadge(camp,tim,'')+'<div><span class="hsr-k">Campeão</span><b>'+crNomeTime(camp,tim)+'</b></div></div>'+
+    (vice?'<div class="hsr-c2">'+crBadge(vice,tim,'sm')+'<span><small>Vice-campeão</small>'+crNomeTime(vice,tim)+'</span></div>':'')+'</div>';}
 function hstResumo(i){
   var h=HIST[i],D=hstDados(h);if(!D)return '';var tim=D.tim,media=D.jogos?(D.gols/D.jogos).toFixed(1).replace('.',','):'0';
   var nome=function(a){return esc(a.nome.replace(/\s*\(convidado\)/,''));};
   return '<div class="card hsr" id="hsRes"><div class="hsr-top"><span class="chip gold">'+esc(h.nome)+' '+esc(h.ano)+'</span><span class="lbl">'+esc(h.periodo)+'</span></div>'+
-    '<div class="hsr-grid"><div class="hsr-camp">'+crBadge(h.campeao,tim,'')+'<div><span class="hsr-k">🏆 Campeão</span><b>'+crNomeTime(h.campeao,tim)+'</b>'+
-      '<span class="hsr-pl">Final: '+hstPlacar(D.fOuro,h.campeao,tim)+'</span></div></div>'+
-    '<div class="hsr-lado">'+
-      (h.vice?'<div class="hsr-it">'+crBadge(h.vice,tim,'sm')+'<span><small>Vice-campeão</small>'+crNomeTime(h.vice,tim)+'</span></div>':'')+
-      (h.prata?'<div class="hsr-it">'+crBadge(h.prata,tim,'sm')+'<span><small>🥈 Campeão da Final Prata</small>'+crNomeTime(h.prata,tim)+(D.fPrata?' · '+hstPlacar(D.fPrata,h.prata,tim):'')+'</span></div>':'')+
-    '</div></div>'+
+    // Final Ouro e Final Prata lado a lado, cada uma com campeão e vice, sem placar (21/12/2026, pedido do Deko)
+    '<div class="hsr-fins">'+hstFinal('🏆 Final Ouro','ouro',h.campeao,h.vice,tim)+(h.prata?hstFinal('🥈 Final Prata','prata',h.prata,h.prataVice,tim):'')+'</div>'+
     '<div class="hsr-nums">'+[[D.times,'Times'],[D.atletas,'Atletas em campo'],[D.jogos,'Jogos'],[D.gols,'Gols'],[media,'Gols por jogo'],[D.ca,'Amarelos'],[D.cv,'Vermelhos']]
       .map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('')+'</div>'+
     '<div class="hsr-dest">'+
