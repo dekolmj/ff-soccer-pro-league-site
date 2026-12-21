@@ -226,9 +226,13 @@ function proEstatHTML(){
 }
 function proCampHTML(tab){
   return '<hr class="libsep" style="margin:40px 0 0"><div class="libbar"><div class="libbar-t"><h2>Campeonato</h2></div>'+
-  '<nav class="ctabs">'+[['','Tabela e jogos','a-league'],['estatisticas','Estatísticas','a-league-estatisticas']].map(function(t){return '<a href="#'+t[2]+'" class="'+(t[0]===(tab||'')?'on':'')+'">'+t[1]+'</a>';}).join('')+'</nav></div>'+
+  '<nav class="ctabs">'+[['regulamento','Regulamento','a-league-regulamento'],['','Tabela e jogos','a-league'],['semifinal','Semifinal','a-league-semifinal'],['final','Final','a-league-final'],['estatisticas','Estatísticas','a-league-estatisticas']].map(function(t){return '<a href="#'+t[2]+'" class="'+(t[0]===(tab||'')?'on':'')+'">'+t[1]+'</a>';}).join('')+'</nav></div>'+
   (BANCO_ERRO?'<div class="notice" style="margin-bottom:18px">Não foi possível carregar o campeonato agora. Tente de novo em alguns minutos.</div>':'')+
-  (tab==='estatisticas'?proEstatHTML():proTabelaHTML());
+  (tab==='estatisticas'?proEstatHTML():tab==='regulamento'?proBrancoHTML('📄','O regulamento da FF Pro League será publicado aqui em breve.'):
+   tab==='semifinal'?proBrancoHTML('⚔️','As semifinais aparecem aqui quando a fase de classificação terminar.'):tab==='final'?proBrancoHTML('🏆','As finais aparecem aqui depois das semifinais.'):proTabelaHTML());
+}
+// abas ainda sem conteúdo (Regulamento, Semifinal e Final; 21/12/2026, pedido do Deko: "por enquanto deixe tudo em branco")
+function proBrancoHTML(ic,txt){return '<div class="card" style="margin-bottom:40px;padding:40px 20px;text-align:center"><div style="font-size:34px;margin-bottom:8px" aria-hidden="true">'+ic+'</div><p class="muted" style="margin:0">'+txt+'</p></div>';
 }
 function camp(tab,body){
   var tabs=[['tabela','Tabela e jogos','campeonato'],['estatisticas','Estatísticas','campeonato-estatisticas']];
@@ -620,7 +624,7 @@ function route(){
   // a FF Pro League vai para #a-league quando tiver jogos). Os endereços do Campeonato levam para a FF Pro League.
   if(h==='campeonato-estatisticas')h='a-league-estatisticas';
   if(h==='campeonato'||h.indexOf('campeonato-')===0){page=h='a-league';arg=null;}
-  if(h==='a-league-estatisticas'){page='a-league';arg='estatisticas';}
+  if(/^a-league-(regulamento|semifinal|final|estatisticas)$/.test(h)){page='a-league';arg=h.slice(9);}
   if(h==='libertadores-formato')h='libertadores-regulamento';  // endereço antigo da aba
   if(/^libertadores-(regulamento|estatisticas|selecao|semifinal|final)$/.test(h)){page='libertadores';arg=h.slice(13);}
   if(/^jogo-(lib-)?\d+-\d+$/.test(h)){page='jogo';arg=h;}
