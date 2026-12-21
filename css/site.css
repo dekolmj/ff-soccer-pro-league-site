@@ -1538,3 +1538,10 @@ a.crlin:hover{background:var(--card2)}
 .hsr-nums{grid-template-columns:repeat(7,minmax(0,1fr))}.hsr-dest{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:820px){.hsr-nums{grid-template-columns:repeat(4,minmax(0,1fr))}.hsr-dest{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:820px){.hsr-nums{display:flex;flex-wrap:wrap;justify-content:center}.hsr-nums div{flex:0 0 calc(25% - 8px)}}
+/* Foto do artilheiro e do MVP no Histórico (21/12/2026, pedido do Deko) */
+.hsr-fw{position:relative;flex:none;width:64px;height:64px}
+.hsr-foto{display:block;width:64px;height:64px;border-radius:50%;background:#2a2924 center 18%/cover no-repeat;border:2px solid #F2C14D;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.hsr-foto.vazio{display:grid;place-items:center;font-family:var(--disp);font-weight:900;font-size:28px;color:#F2C14D}
+.hsr-fe{position:absolute;right:-6px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#11110e;display:grid;place-items:center;box-shadow:0 0 0 2px #191915}
+.hsr-fe .badge{width:20px!important;height:20px!important}.hsr-fe .badge.esc img{max-width:20px;max-height:20px}
+.hsr-dest .hsr-it span{font-size:17px}.hsr-dest .hsr-it span small{font-size:12px}

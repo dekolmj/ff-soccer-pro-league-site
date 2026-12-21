@@ -35,6 +35,10 @@ function hstPlacar(j,camp,tim){
   var pc=c?j.penaltis_casa:j.penaltis_fora,po=c?j.penaltis_fora:j.penaltis_casa;
   return '<b>'+gc+' × '+go+'</b> '+crNomeTime(op,tim)+(gc===go&&pc!=null&&po!=null?' <span class="hs-pen">pênaltis '+pc+' × '+po+'</span>':'');
 }
+// Foto do atleta (a do cadastro) com o escudo do time no canto; sem foto, a inicial (21/12/2026, pedido do Deko)
+function hstFoto(a,t,tim){
+  var f=a&&a.foto_url?'<span class="hsr-foto" style="background-image:url(\''+esc(a.foto_url)+'\')"></span>':'<span class="hsr-foto vazio">'+esc((a&&a.nome||'?')[0])+'</span>';
+  return '<span class="hsr-fw">'+f+(t?'<span class="hsr-fe">'+crBadge(t,tim,'sm')+'</span>':'')+'</span>';}
 function hstResumo(i){
   var h=HIST[i],D=hstDados(h);if(!D)return '';var tim=D.tim,media=D.jogos?(D.gols/D.jogos).toFixed(1).replace('.',','):'0';
   var nome=function(a){return esc(a.nome.replace(/\s*\(convidado\)/,''));};
@@ -48,8 +52,8 @@ function hstResumo(i){
     '<div class="hsr-nums">'+[[D.times,'Times'],[D.atletas,'Atletas em campo'],[D.jogos,'Jogos'],[D.gols,'Gols'],[media,'Gols por jogo'],[D.ca,'Amarelos'],[D.cv,'Vermelhos']]
       .map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('')+'</div>'+
     '<div class="hsr-dest">'+
-      (D.art?'<div class="hsr-it">'+(D.art.t?crBadge(D.art.t,tim,'sm'):'')+'<span><small>⚽ Artilheiro</small>'+nome(D.art.a)+' · '+D.art.g+' gols</span></div>':'')+
-      (D.mvp?'<div class="hsr-it">'+(D.mvp.t?crBadge(D.mvp.t,tim,'sm'):'')+'<span><small>⭐ MVP do torneio</small>'+nome(D.mvp.a)+'</span></div>':'')+
+      (D.art?'<div class="hsr-it">'+hstFoto(D.art.a,D.art.t,tim)+'<span><small>⚽ Artilheiro</small>'+nome(D.art.a)+' · '+D.art.g+' gols</span></div>':'')+
+      (D.mvp?'<div class="hsr-it">'+hstFoto(D.mvp.a,D.mvp.t,tim)+'<span><small>⭐ MVP do torneio</small>'+nome(D.mvp.a)+'</span></div>':'')+
     '</div>'+(h.link?'<a class="btn primary hsr-ver" href="'+h.link+'">Ver tudo da competição ›</a>':'')+'</div>';
 }
 P['historico']=function(){
