@@ -1,4 +1,4 @@
-/* Histórico de Competições da FF (21/12/2026, pedido do Deko): linha do tempo com cada competição encerrada;
+/* Histórico de Campeonatos da FF (21/12/2026, pedido do Deko): linha do tempo com cada competição encerrada;
    clicar numa competição mostra o resumo dos números logo abaixo. Página #historico, ainda fora do menu (oculta).
    Os números saem sozinhos do banco (BANCO_RAW, só súmulas fechadas); o que é escolha da organização fica em HIST.
    Para registrar um campeonato novo: acrescentar um item em HIST (o mais novo por último). */
@@ -73,7 +73,7 @@ document.addEventListener('click',function(e){
   var b=e.target.closest('button.hs-aba');if(!b)return;HST.aba=b.getAttribute('data-aba');
   var t2=document.getElementById('hsTudo');if(t2)t2.innerHTML=hstTudoHTML();});
 P['historico']=function(){
-  if(typeof BANCO_RAW!=='object'||!BANCO_RAW)return '<div class="wrap"><div class="phead"><h1>Histórico de Competições</h1></div><p class="muted">Carregando…</p></div>';
+  if(typeof BANCO_RAW!=='object'||!BANCO_RAW)return '<div class="wrap"><div class="phead"><h1>Histórico de Campeonatos</h1></div><p class="muted">Carregando…</p></div>';
   if(HST.sel==null||!HIST[HST.sel])HST.sel=HIST.length-1;
   var tot={c:HIST.length,j:0,g:0};HIST.forEach(function(h){var D=hstDados(h);if(D){tot.j+=D.jogos;tot.g+=D.gols;}});
   var tim={};BANCO_RAW.times.forEach(function(t){tim[t.id]=t;});
@@ -84,7 +84,7 @@ P['historico']=function(){
   var depois=(CONFIG.EVENTOS_DEPOIS||[]).map(function(e){return '<li class="hst-i prox"><div class="hst-b"><span class="hst-q">'+esc(e.quando||'')+'</span><span class="hst-p"><span class="badge">+</span></span><b>'+esc(e.nome)+'</b><small>Em breve</small></div></li>';}).join('');
   // a próxima competição fica em destaque, dourada (21/12/2026, pedido do Deko)
   var prox=CONFIG.PROXIMO_EVENTO?'<li class="hst-i prox hnext"><div class="hst-b"><span class="hst-q">'+esc(CONFIG.PROXIMO_EVENTO.quando||'')+'</span><span class="hst-p"><span class="badge">⚽</span></span><b>'+esc(CONFIG.PROXIMO_EVENTO.nome)+'</b><span class="hst-nx">🔜 Próxima competição</span></div></li>':'';
-  return '<div class="wrap"><div class="phead"><div class="eyebrow">FF Soccer</div><h1>Histórico de Competições</h1>'+'</div>'+
+  return '<div class="wrap"><div class="phead"><div class="eyebrow">FF Soccer</div><h1>Histórico de Campeonatos</h1>'+'</div>'+
     '<div class="hs-tot">'+[[tot.c,tot.c===1?'Competição':'Competições'],[tot.j,'Jogos'],[tot.g,'Gols']].map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('')+'</div>'+
     '<div class="card hst"><ol class="hst-l">'+nos+prox+depois+'</ol></div>'+hstResumo(HST.sel)+'</div>';
 };
