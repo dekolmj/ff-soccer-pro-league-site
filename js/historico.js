@@ -61,11 +61,13 @@ P['historico']=function(){
   var nos=HIST.map(function(h,i){return '<li class="hst-i'+(i===HST.sel?' on':'')+'"><button type="button" class="hst-b" data-i="'+i+'" aria-pressed="'+(i===HST.sel)+'">'+
     '<span class="hst-q">'+esc(h.periodo)+'</span><span class="hst-p">'+crBadge(h.campeao,tim,'')+'</span>'+
     '<b>'+esc(h.nome)+'</b><span class="hst-a">'+esc(h.ano)+'</span><small>🏆 '+crNomeTime(h.campeao,tim)+'</small></button></li>';}).join('');
+  // depois da próxima, os outros eventos do calendário, como na Minha carreira (21/12/2026, pedido do Deko)
+  var depois=(CONFIG.EVENTOS_DEPOIS||[]).map(function(e){return '<li class="hst-i prox"><div class="hst-b"><span class="hst-q">'+esc(e.quando||'')+'</span><span class="hst-p"><span class="badge">+</span></span><b>'+esc(e.nome)+'</b><small>Em breve</small></div></li>';}).join('');
   var prox=CONFIG.PROXIMO_EVENTO?'<li class="hst-i prox"><div class="hst-b"><span class="hst-q">'+esc(CONFIG.PROXIMO_EVENTO.quando||'')+'</span><span class="hst-p"><span class="badge">+</span></span><b>'+esc(CONFIG.PROXIMO_EVENTO.nome)+'</b><small>Próxima competição</small></div></li>':'';
   return '<div class="wrap"><div class="phead"><div class="eyebrow">FF Soccer</div><h1>Histórico de Competições</h1>'+
     '<p class="lead muted" style="margin:6px 0 0">Todos os campeonatos da FF, do mais antigo ao mais novo. Toque numa competição para ver o resumo.</p></div>'+
     '<div class="hs-tot">'+[[tot.c,tot.c===1?'Competição':'Competições'],[tot.j,'Jogos'],[tot.g,'Gols']].map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('')+'</div>'+
-    '<div class="card hst"><ol class="hst-l">'+nos+prox+'</ol></div>'+hstResumo(HST.sel)+'</div>';
+    '<div class="card hst"><ol class="hst-l">'+nos+prox+depois+'</ol></div>'+hstResumo(HST.sel)+'</div>';
 };
 document.addEventListener('click',function(e){var b=e.target.closest('button.hst-b');if(!b)return;
   var i=+b.getAttribute('data-i');if(i===HST.sel)return;HST.sel=i;

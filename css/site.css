@@ -1524,3 +1524,6 @@ a.crlin:hover{background:var(--card2)}
   .hs-tot b{font-size:32px}
 }
 @media (min-width:601px){.hst-l{width:max-content;margin:0 auto}}
+.hst-i.prox+.hst-i.prox::before{border-top:3px dashed rgba(168,164,149,.5)}
+@media (max-width:600px){.hst-i.prox+.hst-i.prox::before{border-top:0}}
+@media (max-width:600px){.hst-i.prox::before{height:auto}.hst-i.prox:last-child::before{height:38px}}
